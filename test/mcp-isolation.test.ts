@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * SDK-isolation gate (ADR 0021 / 0022, cli roadmap §Phase 5 acceptance). The
+ * SDK-isolation gate. The
  * `@modelcontextprotocol/sdk` is the CLI's single third-party runtime dependency and must be reachable
  * **only** through the `./mcp` subpath, so a `cosyte parse` invocation never loads it. This test
  * proves the boundary statically: no module under `src/core` or `src/commands` (the shared fast path)

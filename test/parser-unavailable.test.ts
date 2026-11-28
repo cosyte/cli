@@ -5,7 +5,7 @@ import { CliError } from "../src/core/diagnostics.js";
 import { EXIT } from "../src/core/exit-codes.js";
 
 /**
- * The graceful-degradation path for the six `optionalDependencies` breadth parsers (ADR 0025): if an
+ * The graceful-degradation path for the six `optionalDependencies` breadth parsers: if an
  * optional parser package is **absent**, the dynamic import is caught and mapped to a value-free
  * `CLI_PARSER_UNAVAILABLE` (exit `69`): the CLI core never crashes on a missing optional parser.
  */

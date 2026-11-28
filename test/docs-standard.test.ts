@@ -12,7 +12,8 @@ import { afterAll, describe, expect, it } from "vitest";
  * library at the counts its ratchet records, which only fall.
  *
  * A check nobody runs holds nothing, so this file asserts the wiring as well as the result: the
- * script, the step in the required `documents` job, the gate in AGENTS.md and CLAUDE.md, and the
+ * script, the step in the required `documents` job, the gate in AGENTS.md (which the CLAUDE.md card
+ * points to rather than repeats), and the
  * config file that makes the print rule fail rather than advise. Then it runs the check on this
  * tree, and on a copy given one sample that prints a name, to show the rule can still fail.
  */
@@ -56,9 +57,11 @@ describe("the docs-content structure check", () => {
     expect(job).toMatch(/\n\s+run: pnpm check:docs-content\n/);
   });
 
-  it("is in the gate AGENTS.md and CLAUDE.md give", () => {
+  it("is in the gate AGENTS.md gives, which the card points to", () => {
     expect(gateBlock("AGENTS.md", "## The gate")).toMatch(/pnpm check:docs-content/);
-    expect(gateBlock("CLAUDE.md", "## Gate")).toMatch(/pnpm check:docs-content/);
+    const card = read("CLAUDE.md");
+    const gate = card.slice(card.indexOf("\n## Gate\n"), card.indexOf("\n## Hazard\n"));
+    expect(gate).toMatch(/`## The gate` in AGENTS\.md/);
   });
 
   it("fails, rather than advises, on a sample that prints an identifying value", () => {

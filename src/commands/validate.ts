@@ -91,8 +91,9 @@ export async function validateCommand(
 
   // Profile-based validation is a pass-through to the wrapped library's profile surface, but the CLI
   // bundles no profiles and cannot yet load one, so honouring `--profile` today would either fake a
-  // verdict or silently ignore the flag (falsely implying a profile was applied). Both are forbidden
-  // (ADR 0018): report a value-free "unavailable" and exit 69, without reading the input.
+  // verdict or silently ignore the flag (falsely implying a profile was applied). The CLI never fakes
+  // a capability the wrapped library lacks, so it reports a value-free "unavailable" and exits 69,
+  // without reading the input.
   if (values.profile !== undefined) {
     return errorResult(
       new CliError(

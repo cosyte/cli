@@ -124,8 +124,8 @@ describe("jsonChunks writes in bounded pieces", () => {
     expect(pieces.join("")).toBe(JSON.stringify({ resourceType: "Binary", data: long }, null, 2));
   });
 
-  it("never splits a surrogate pair across slices", () => {
-    // Each slice is escaped on its own, so a split pair would come out as two \ud... escapes.
+  it("never splits a surrogate pair across pieces", () => {
+    // Each piece is escaped on its own, so a split pair would come out as two \ud... escapes.
     const s = "a" + "\u{1F600}".repeat(100);
     for (let size = 1; size <= 8; size++) {
       expect(join(s, undefined, size)).toBe(JSON.stringify(s));

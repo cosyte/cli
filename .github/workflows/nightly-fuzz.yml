@@ -3,7 +3,7 @@ name: Nightly fuzz
 # Continuous fuzzing of the CLI's two input boundaries: the terminal (`run`, over the argv and stdin
 # byte stream) and the agent surface (`dispatchTool`, over a tool name and arguments). Every night,
 # and on demand, this calls the shared nightly-fuzz.yml at the published reference the other callers
-# here name, and that workflow runs `pnpm fuzz`: test/property/fuzz.property.test.ts. Here each
+# here name, and that workflow runs `pnpm test:property`: test/property/fuzz.property.test.ts. Here each
 # property generates hostile inputs for a time budget instead of its committed run count, from a
 # seed that changes with every run, so each night explores a different slice of the input space.
 #
@@ -13,7 +13,7 @@ name: Nightly fuzz
 #
 # A crash, an unhandled throw, an undocumented exit code, or a stack frame on a user channel fails
 # the run. The log prints the counterexample, the seed, and the path. The seed is this run's id:
-# `CLI_FUZZ_SEED=<run id> pnpm fuzz` replays it, and test/property/_fuzz-config.ts says how to step
+# `CLI_FUZZ_SEED=<run id> pnpm test:property` replays it, and test/property/_fuzz-config.ts says how to step
 # straight to the shrunk case.
 #
 # A job that calls a reusable workflow cannot set its own timeout. The shared job stops at 60
@@ -38,4 +38,4 @@ jobs:
   fuzz:
     uses: cosyte/.github/.github/workflows/nightly-fuzz.yml@ee3e8abed80294c3bb6bfcb4a6e54330be2df8b1 # workflows-2026-11-28-ee3e8abed802
     with:
-      fuzz-cmd: CLI_FUZZ_SEED="$GITHUB_RUN_ID" CLI_FUZZ_SECONDS=120 timeout --kill-after=1m 40m pnpm fuzz
+      fuzz-cmd: CLI_FUZZ_SEED="$GITHUB_RUN_ID" CLI_FUZZ_SECONDS=120 timeout --kill-after=1m 40m pnpm test:property

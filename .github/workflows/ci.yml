@@ -60,7 +60,7 @@ jobs:
   # dual ESM/CJS smoke, actionlint) on the standard Node matrix. Repo-specific extra jobs (e.g. an
   # examples smoke, a starter-kit build) are added on top of this caller, never instead of it.
   # The shared pipeline's optional PHI-scan step is switched on: `pnpm phi-scan` runs the shared
-  # scanner, `cosyte-phi-scan` from @cosyte/script-utils (ST34), over the whole repository. It is the
+  # scanner, `cosyte-phi-scan` from @cosyte/script-utils, over the whole repository. It is the
   # cross-cutting floor (dashed SSN shapes and emails at undeclared domains); this package parses no
   # wire format itself, so it carries no field-level detectors of its own.
   #
@@ -74,8 +74,8 @@ jobs:
   # EACH VALUE IS A STATUS-CHECK CONTEXT. The matrix cell `22` produces
   # `ci / verify (22, ubuntu-latest)`, and so on for `24` and `26`; all three are named in the
   # organization's `library-required-checks` ruleset with `bypass_actors: []`. `26` was added on
-  # 2026-11-07 under the operator's Node standard (ST15), with `engines.node` opened to `>=22.0.0` in
-  # the same change, once the suite passed on Node 26, and its context,
+  # 2026-11-07 under our Node support policy (every line from 22 up), with `engines.node` opened
+  # to `>=22.0.0` in the same change, once the suite passed on Node 26, and its context,
   # `ci / verify (26, ubuntu-latest)`, is required now too. Removing or renaming a value
   # stops its context being emitted, and a required context nothing emits is PENDING rather than
   # failing: every pull request, including the one that would undo it, becomes unmergeable by

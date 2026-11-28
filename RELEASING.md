@@ -21,12 +21,11 @@ provenance/OIDC config, this doc) needs no further sign-off.
 
 `@cosyte/cli` is the only package in the suite that **hard-depends on its siblings**: an `npx`-invoked
 `bin` cannot peer-depend on something the user pre-installed. Those deps used to be **vendored
-`pnpm pack` tarballs** (`file:vendor/*.tgz`, ADR 0021/0023). **A published package cannot ship a
+`pnpm pack` tarballs** (`file:vendor/*.tgz`). **A published package cannot ship a
 `file:vendor/…tgz` dependency**, and two releases went out doing exactly that.
 
 They are now real npm ranges, `@cosyte/fhir` included: since `0.1.6` it is an optional dependency
-beside `@cosyte/transform` (see "The dependency swap, as actually done" below). No tarball under `vendor/` is wired to anything: `pnpm vendor:refresh` still
-refreshes the nine that remain, and removing them is a separate cleanup.
+beside `@cosyte/transform` (see "The dependency swap, as actually done" below). The tarballs that stayed under `vendor/`, wired to nothing, are removed.
 
 ### ▶ THIS STEP WAS SKIPPED TWICE, AND `0.0.1` + `0.0.2` ARE BROKEN ON npm BECAUSE OF IT
 
@@ -39,7 +38,7 @@ npm error code ENOENT
 npm error path node_modules/@cosyte/cli/vendor/cosyte-fhir-0.0.0.tgz
 ```
 
-A published version is immutable (ADR 0001), so neither can be repaired; the fix ships as a later
+A published version is immutable (npm never reuses a version), so neither can be repaired; the fix ships as a later
 version. **The lesson, and it is now a step the pipeline runs:**
 
 **`npm publish --dry-run` cannot catch this, and the checklist implied it could.** A dry-run packs a
@@ -93,7 +92,7 @@ exit `0`, `--omit=optional` included. The last two rows are the published `0.1.5
 `cosyte-mcp` and `cosyte mcp`.
 
 **Why `@cosyte/fhir` was not declared, rather than declared optional.** It was not on the registry
-(`FHIR-NPM-NAME`, a persistent npm `E403`; the earlier "name similarity" reading was retracted
+(a persistent npm `E403`; the earlier "name similarity" reading was retracted
 ecosystem-wide on 2026-08-03, so treat the cause as **unexplained** and do not assert one). Declaring
 it at all breaks the install, which was measured here rather than reasoned about:
 
@@ -267,13 +266,13 @@ node scripts/release-install-gate.mjs # packs, INSTALLS the tarball outside this
 `dist/` **in place**, so every path it walks is a path inside this repo; the gate installs the packed
 tarball somewhere else entirely, which is the only way the `file:vendor/*.tgz` shape ever surfaces.
 
-The gate in `CLAUDE.md` runs `test:coverage` (per-dir ≥ 90 on `core` + `commands`), `build`, `attw`,
-and `smoke`. The **Nightly fuzz** workflow (`.github/workflows/nightly-fuzz.yml`, `pnpm fuzz`)
+The gate in `AGENTS.md` runs `test:coverage` (held to `quality-floor.json` for `src/` and for each of `core`, `commands`, and `mcp`), `build`, `attw`,
+and `smoke`. The **Nightly fuzz** workflow (`.github/workflows/nightly-fuzz.yml`, `pnpm test:property`)
 runs the argv+stdin+MCP fuzz for a time budget per property, far past the per-PR count. A red in any of these means a real release
 would fail.
 
 > **`bin` name availability.** Confirm `@cosyte/cli` is publishable and that `cosyte` **and**
-> `cosyte-mcp` are free as global bin names on npm **before** `PUB-FLIP`. A collision surfaces only at
+> `cosyte-mcp` are free as global bin names on npm **before** the repository went public. A collision surfaces only at
 > publish time.
 
 ## The publish checklist (for the maintainer who approves)
@@ -285,7 +284,7 @@ packs this tree, installs the tarball outside the repo and runs both bins on eve
 and the publishing job `needs:` it. What is left for a human is the one check that gate does not
 make: the version string.
 
-1. ~~`PUB-FLIP` the repo public.~~ Done; the repo is public.
+1. ~~Make the repo public.~~ Done; the repo is public.
 2. ~~Swap the vendored `file:` deps for real `@cosyte/*` npm ranges.~~ Done; see "The dependency swap,
    as actually done" above for what could and could not be swapped, and for the measurements behind
    it. `@cosyte/fhir` is on the registry now and declared as an optional dependency, and

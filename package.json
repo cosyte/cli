@@ -41,6 +41,13 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "mcp": [
+        "./dist/mcp.d.ts"
+      ]
+    }
+  },
   "exports": {
     ".": {
       "import": {
@@ -68,7 +75,8 @@
     "dist",
     "README.md",
     "LICENSE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "TRADEMARKS.md"
   ],
   "sideEffects": false,
   "publishConfig": {
@@ -101,7 +109,7 @@
     "quality:raise": "cosyte-ratchet raise",
     "mutate": "cosyte-mutate",
     "mutate:full": "cosyte-mutate full",
-    "fuzz": "vitest run test/property/fuzz.property.test.ts",
+    "test:property": "vitest run test/property",
     "bench:reading": "cosyte-bench run --suite bench/cli.bench.mjs --target dist/index.mjs",
     "bench:compare": "cosyte-bench compare --suite bench/cli.bench.mjs",
     "bench:profile": "node --expose-gc --enable-source-maps bench/profile.mjs dist/index.mjs",
@@ -111,9 +119,9 @@
     "lint:examples": "node scripts/process-tool.mjs eslint examples --max-warnings=0",
     "phi-scan:examples": "cosyte-phi-scan examples/*.ts",
     "clean": "rm -rf dist coverage",
-    "vendor:refresh": "bash scripts/vendor-refresh.sh",
     "pack:docs": "cosyte-process pack-docs",
     "attw": "cosyte-attw",
+    "api-surface": "cosyte-api-surface",
     "version": "changeset version && node scripts/sync-version.mjs && cosyte-process format",
     "release": "changeset publish",
     "prepublishOnly": "pnpm clean && pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm attw",
@@ -137,7 +145,7 @@
     "@cosyte/eslint-config": "^0.1.4",
     "@cosyte/prettier-config": "^0.1.2",
     "@cosyte/process": "^0.1.7",
-    "@cosyte/script-utils": "^0.1.13",
+    "@cosyte/script-utils": "^0.1.16",
     "@cosyte/synth": "^0.1.5",
     "@cosyte/test-utils": "^0.1.4",
     "@cosyte/tsconfig": "^0.1.2",
@@ -149,6 +157,7 @@
     "fast-check": "4.10.2",
     "simple-git-hooks": "2.14.0",
     "tsx": "4.23.15",
+    "typescript": "5.9.3",
     "vite": "8.3.6",
     "vitest": "5.1.0"
   },

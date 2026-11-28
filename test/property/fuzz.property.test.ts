@@ -9,17 +9,17 @@ import { dispatchTool } from "../../src/mcp/tools.js";
 import { amplified, fuzzTimeout } from "./_fuzz-config.js";
 
 /**
- * CLI-7 release-hardening fuzz of the CLI's two input boundaries: the terminal (`run`, over the
+ * Release-hardening fuzz of the CLI's two input boundaries: the terminal (`run`, over the
  * argv + stdin byte stream) and the agent surface (`dispatchTool`, over a tool name + arguments).
  *
- * The bar (cli roadmap §6 "Fuzz: required, this is an input boundary"): arbitrary/adversarial argv
+ * The bar (an input boundary must be fuzzed): arbitrary/adversarial argv
  * vectors and input bytes NEVER crash the CLI into an unhandled exception with a stack trace carrying
  * input. Every invocation degrades to a typed result with a documented exit code and a value-free
  * secondary channel, never a thrown Error, never a raw `at …` stack frame on stderr / in a tool's
  * text.
  *
  * `pnpm test` runs each property at its base count. The nightly fuzz run
- * (`.github/workflows/nightly-fuzz.yml`, through the shared `nightly-fuzz.yml`) runs `pnpm fuzz`,
+ * (`.github/workflows/nightly-fuzz.yml`, through the shared `nightly-fuzz.yml`) runs `pnpm test:property`,
  * which runs this file for a time budget per property from a seed that changes every night, through
  * the `CLI_FUZZ_*` variables read by `_fuzz-config.ts`.
  */

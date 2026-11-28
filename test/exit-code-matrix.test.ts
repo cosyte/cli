@@ -9,9 +9,9 @@ import type { RunDeps } from "../src/core/io.js";
 import { run } from "../src/core/run.js";
 
 /**
- * CLI-7 release hardening: the **exit-code golden matrix**, locked as a stability contract.
+ * The **exit-code golden matrix**, locked as a stability contract.
  *
- * The documented exit-code map (`core/exit-codes.ts`, cli roadmap §4.3) is a designed surface that CI
+ * The documented exit-code map (`core/exit-codes.ts`) is a designed surface that CI
  * pipelines and shell scripts branch on. This table pins one representative (command, input-class)
  * invocation for **every** code in the contract, driven end-to-end through the top-level {@link run}
  * dispatcher. A regression that turns an invalid-input exit `1` into a `0`, or that renumbers a code,

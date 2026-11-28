@@ -38,7 +38,13 @@
     {
       "type": "category",
       "label": "Reference",
-      "items": ["reference-commands", "diagnostic-codes", "format-support", "mcp-tools", "limitations"]
+      "items": [
+        "reference-commands",
+        "diagnostic-codes",
+        "format-support",
+        "mcp-tools",
+        "limitations"
+      ]
     },
     {
       "type": "category",

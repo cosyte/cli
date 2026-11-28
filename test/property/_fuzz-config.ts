@@ -3,7 +3,7 @@
  *
  * `pnpm test` runs each fuzz target at its committed base count, so a pull request stays fast. The
  * scheduled nightly run (`.github/workflows/nightly-fuzz.yml`, which calls the shared
- * `nightly-fuzz.yml`) runs `pnpm fuzz` with these set, so each night explores a different slice of
+ * `nightly-fuzz.yml`) runs `pnpm test:property` with these set, so each night explores a different slice of
  * the input space:
  *
  * - `CLI_FUZZ_SEED`: the fast-check seed, an integer. The nightly passes its run id, so the run
@@ -16,7 +16,7 @@
  * smaller than the committed one or silently change the seed.
  *
  * Replaying a finding: the failure prints the counterexample, the seed and the path. Re-run
- * `CLI_FUZZ_SEED=<seed> pnpm fuzz`, or pass `{ seed, path, endOnFailure: true }` to the failing
+ * `CLI_FUZZ_SEED=<seed> pnpm test:property`, or pass `{ seed, path, endOnFailure: true }` to the failing
  * `fc.assert` to step straight to the shrunk case.
  *
  * @module

@@ -43,16 +43,16 @@ ambiguous, not resolved by order.
 Scripts and CI jobs read the exit code, not the text, so the codes are a fixed set and changing one
 is a breaking change:
 
-| Code | Meaning |
-| --- | --- |
-| `0` | Success. |
-| `1` | The command ran and the answer is no: an invalid message, an error-severity conversion finding, a code with no mapping, or a de-identification the library could not complete. This CLI's own value. |
-| `2` | A usage error. This CLI's own value. |
-| `65` | The input could not be parsed, or its format could not be detected or is not supported. |
-| `66` | The input file is missing or unreadable. |
-| `69` | A library or capability the command needs is not available. |
-| `70` | An internal error: a defect. |
-| `74` | The output stream closed before the output was delivered. |
+| Code | Meaning                                                                                                                                                                                              |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0`  | Success.                                                                                                                                                                                             |
+| `1`  | The command ran and the answer is no: an invalid message, an error-severity conversion finding, a code with no mapping, or a de-identification the library could not complete. This CLI's own value. |
+| `2`  | A usage error. This CLI's own value.                                                                                                                                                                 |
+| `65` | The input could not be parsed, or its format could not be detected or is not supported.                                                                                                              |
+| `66` | The input file is missing or unreadable.                                                                                                                                                             |
+| `69` | A library or capability the command needs is not available.                                                                                                                                          |
+| `70` | An internal error: a defect.                                                                                                                                                                         |
+| `74` | The output stream closed before the output was delivered.                                                                                                                                            |
 
 `0` is the usual success status. The codes from `65` up are the values the Unix `sysexits.h` header
 gives the conditions they name. `1` and `2` are this CLI's own, because that header defines no

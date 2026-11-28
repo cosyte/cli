@@ -1,7 +1,7 @@
 /**
- * CLI-6: the six breadth formats (x12 / astm / ccda / dicom / ncpdp / mllp) across the command
- * surface, plus multi-message/NDJSON streaming and shell completion. These exercise the **wrapper**
- * (roadmap §5): does a supported (format, op) route to the right parser and shape output faithfully;
+ * The six breadth formats (x12 / astm / ccda / dicom / ncpdp / mllp) across the command
+ * surface, plus multi-message/NDJSON streaming and shell completion. These exercise the **wrapper**:
+ * does a supported (format, op) route to the right parser and shape output faithfully;
  * does an unsupported (format, op) fail value-free (never a fake); is every secondary surface value-free.
  */
 

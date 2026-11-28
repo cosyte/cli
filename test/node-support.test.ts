@@ -36,7 +36,7 @@ import { describe, expect, it } from "vitest";
  * request pending and unmergeable by anyone. Widening is therefore a three-step change starting
  * outside this repository: ruleset first, matrix second, range third.
  *
- * THE RANGE IS OPEN ABOVE SINCE 2026-11-07, BY POLICY. The operator's Node standard (ST15) sets
+ * THE RANGE IS OPEN ABOVE SINCE 2026-11-07, BY POLICY. Our Node support policy sets
  * `engines.node` to `>=22` for every library and makes the claim the support line, "Node.js 22 or
  * later, tested on 22, 24, and 26", which names only the lines CI runs; this package's `<26` cap was
  * lifted once its Node 26 leg passed. Two rules moved with it, and nothing else did:
@@ -97,7 +97,7 @@ const SEPARATOR_RE = /(?:\s|,|and\b)+/y;
 const GUIDE_LINE_RE = /^- \*\*Node:\*\* \*\*([^*]+)\*\* \(CI matrix ([^)]*)\)/m;
 
 /**
- * The support line ST15 sets, as the README and the installation page write it: "Node.js 22 or
+ * The support line our Node policy sets, as the README and the installation page write it: "Node.js 22 or
  * later, tested on 22, 24, and 26". The range is the first group and the tested lines the second.
  */
 const SUPPORT_LINE_RE = /Node\.js (\d+ or later), tested on (\d+(?:, \d+)*(?:,? and \d+)?)/;
@@ -267,7 +267,7 @@ function admittedMajors(range: Interval): number[] {
 
 /**
  * The majors the range admits that the record can speak for: every admitted major of a range
- * bounded above, and for an open range (ST15) every admitted major up to the newest line the record
+ * bounded above, and for an open range every admitted major up to the newest line the record
  * carries. A major past the record is admitted by policy and claimed by no surface here.
  */
 function recordedAdmittedMajors(
@@ -528,7 +528,7 @@ function testedOn(text: string, surface: string): number[] {
 }
 
 /**
- * A surface that carries the support line ST15 sets: the published installation page and the README.
+ * A surface that carries the support line our Node policy sets: the published installation page and the README.
  * Each states the range and the tested lines, so each is held to both declarations.
  */
 function supportLineDeclaration(surface: string, text: string): Declaration {
@@ -613,7 +613,7 @@ describe("the extractors bound real values out of the real files", () => {
 
   it("reads the matrix out of this repository's own CI caller, not an upstream default", () => {
     const text = readSurface(WORKFLOW_PATH);
-    // At a published reference, never `@main` (ST37): pinned to the reference's commit, its name beside it.
+    // At a published reference, never `@main`: pinned to the reference's commit, its name beside it.
     expect(text).toMatch(
       /^ {4}uses: cosyte\/\.github\/\.github\/workflows\/ci\.yml@[0-9a-f]{40} # workflows-\d{4}-\d{2}-\d{2}-[0-9a-f]{12}$/m,
     );
@@ -705,7 +705,7 @@ describe("the tree as landed agrees with itself", () => {
     expect(auditTree()).toStrictEqual([]);
   });
 
-  it("declares the open range ST15 sets, and tests Node 26, which it admits", () => {
+  it("declares the open range our Node policy sets, and tests Node 26, which it admits", () => {
     const range = parseRange(MANIFEST.rangeText ?? "");
     expect(Number.isFinite(range.hi)).toBe(false);
     expect(admitsMajor(range, 21)).toBe(false);
@@ -785,7 +785,7 @@ describe("the negative control: the guard reports each disagreement it exists to
     expect(findings[0]?.message).toContain("unknown, not unsupported");
   });
 
-  it("accepts the open range ST15 sets, and still reports a supported line it does not test", () => {
+  it("accepts the open range our Node policy sets, and still reports a supported line it does not test", () => {
     const findings = withDeclarations([
       { surface: MANIFEST_PATH, rangeText: ">=22.0.0", matrix: null },
       { surface: WORKFLOW_PATH, rangeText: null, matrix: [22, 24] },
