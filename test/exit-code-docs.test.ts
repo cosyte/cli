@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { EXIT } from "../src/core/exit-codes.js";
+import { helpText } from "../src/core/run.js";
 
 /**
  * THE EXIT-CODE DOCUMENTATION GUARD.
@@ -427,6 +428,17 @@ describe("the published numbers do not move", () => {
         sorted(Object.values(EXIT)),
       );
     }
+  });
+
+  it("`cosyte --help` lists exactly those eight numbers under its exit-code heading", () => {
+    const help = helpText();
+    const start = help.indexOf("Exit codes:");
+    expect(start, "the help text has an exit-code heading").toBeGreaterThan(-1);
+    const end = help.indexOf("\n\n", start);
+    const section = help.slice(start, end === -1 ? undefined : end);
+    // Two columns of `<code>  <meaning>`: a code is a number followed by at least two spaces.
+    const listed = [...section.matchAll(/(?:^| )(\d{1,3}) {2,}\S/gm)].map((m) => Number(m[1]));
+    expect(sorted(listed)).toStrictEqual(sorted(Object.values(EXIT)));
   });
 
   it("the docblock table lists exactly those eight numbers", () => {
