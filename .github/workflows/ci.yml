@@ -101,7 +101,7 @@ jobs:
   # The reference also carries the jobs `coverage-ratchet`, `mutation`, `bun` and `deno`, each off by
   # default and not switched on here, so each is a skipped context that requires nothing.
   ci:
-    uses: cosyte/.github/.github/workflows/ci.yml@0be6757a773885cbd5165dbfa0f93772d907b3e8 # workflows-2026-11-10-0be6757a7738
+    uses: cosyte/.github/.github/workflows/ci.yml@ee3e8abed80294c3bb6bfcb4a6e54330be2df8b1 # workflows-2026-11-28-ee3e8abed802
     with:
       run-phi-scan: true
       node-versions: '["22", "24", "26"]'
