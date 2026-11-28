@@ -18,22 +18,22 @@ people and may change. Neither carries a value from the input; a message may nam
 a position, a count, or the file path you passed. The codes are exported as
 [`CLI_CODES`](./api/src.md#cli_codes).
 
-| Code | Exit |
-| --- | --- |
-| [`CLI_USAGE`](#cli_usage) | `2` |
-| [`CLI_NO_INPUT`](#cli_no_input) | `66` |
-| [`CLI_EMPTY_INPUT`](#cli_empty_input) | `65` |
-| [`CLI_FORMAT_UNDETECTED`](#cli_format_undetected) | `65` |
-| [`CLI_FORMAT_AMBIGUOUS`](#cli_format_ambiguous) | `65` |
-| [`CLI_FORMAT_UNSUPPORTED`](#cli_format_unsupported) | `65` |
-| [`CLI_PARSER_UNAVAILABLE`](#cli_parser_unavailable) | `69` |
-| [`CLI_PARSE_FAILED`](#cli_parse_failed) | `65` |
-| [`CLI_INPUT_TOO_LARGE`](#cli_input_too_large) | `65` |
+| Code                                                  | Exit |
+| ----------------------------------------------------- | ---- |
+| [`CLI_USAGE`](#cli_usage)                             | `2`  |
+| [`CLI_NO_INPUT`](#cli_no_input)                       | `66` |
+| [`CLI_EMPTY_INPUT`](#cli_empty_input)                 | `65` |
+| [`CLI_FORMAT_UNDETECTED`](#cli_format_undetected)     | `65` |
+| [`CLI_FORMAT_AMBIGUOUS`](#cli_format_ambiguous)       | `65` |
+| [`CLI_FORMAT_UNSUPPORTED`](#cli_format_unsupported)   | `65` |
+| [`CLI_PARSER_UNAVAILABLE`](#cli_parser_unavailable)   | `69` |
+| [`CLI_PARSE_FAILED`](#cli_parse_failed)               | `65` |
+| [`CLI_INPUT_TOO_LARGE`](#cli_input_too_large)         | `65` |
 | [`CLI_OUTPUT_WRITE_FAILED`](#cli_output_write_failed) | `74` |
-| [`CLI_MAP_INVALID`](#cli_map_invalid) | `65` |
-| [`CLI_NOT_IMPLEMENTED`](#cli_not_implemented) | `69` |
-| [`CLI_DEID_INCOMPLETE`](#cli_deid_incomplete) | `1` |
-| [`CLI_INTERNAL`](#cli_internal) | `70` |
+| [`CLI_MAP_INVALID`](#cli_map_invalid)                 | `65` |
+| [`CLI_NOT_IMPLEMENTED`](#cli_not_implemented)         | `69` |
+| [`CLI_DEID_INCOMPLETE`](#cli_deid_incomplete)         | `1`  |
+| [`CLI_INTERNAL`](#cli_internal)                       | `70` |
 
 ## `CLI_USAGE`
 

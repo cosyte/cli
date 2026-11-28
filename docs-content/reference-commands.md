@@ -24,23 +24,23 @@ the format is detected from the content unless `--format` names it; see
 
 ## Global options
 
-| Option | Effect |
-| --- | --- |
-| `-h`, `--help` | Print the help and exit `0`. Read anywhere on the command line. |
-| `-V`, `--version` | Print the version and exit `0`. Read in place of a command. |
+| Option                 | Effect                                                                                                                                                                                                                      |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-h`, `--help`         | Print the help and exit `0`. Read anywhere on the command line.                                                                                                                                                             |
+| `-V`, `--version`      | Print the version and exit `0`. Read in place of a command.                                                                                                                                                                 |
 | `--unsafe-show-values` | Add the start of the input to a `CLI_PARSE_FAILED` line from `parse` on a single message, `validate`, `inspect`, `fmt`, or `convert`. Read anywhere on the command line. Off by default; the output can carry patient data. |
 
 `cosyte` with no command prints the help and exits `0`.
 
 ## Options by command
 
-| Option | `parse` | `validate` | `inspect` | `fmt` | `convert` | `map-codes` | `redact` |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `--format <format>` | yes | yes | yes | yes | yes | no | yes |
-| `--json` | yes | yes | yes | no | yes | yes | no |
-| `--quiet` | yes | yes | yes | yes | yes | yes | no |
-| `--no-color` | yes | yes | yes | yes | yes | yes | no |
-| other | `--ndjson` | `--profile <name>` | | | `--to fhir` | `--code`, `--system`, `--version`, `--display` | |
+| Option              | `parse`    | `validate`         | `inspect` | `fmt` | `convert`   | `map-codes`                                    | `redact` |
+| ------------------- | ---------- | ------------------ | --------- | ----- | ----------- | ---------------------------------------------- | -------- |
+| `--format <format>` | yes        | yes                | yes       | yes   | yes         | no                                             | yes      |
+| `--json`            | yes        | yes                | yes       | no    | yes         | yes                                            | no       |
+| `--quiet`           | yes        | yes                | yes       | yes   | yes         | yes                                            | no       |
+| `--no-color`        | yes        | yes                | yes       | yes   | yes         | yes                                            | no       |
+| other               | `--ndjson` | `--profile <name>` |           |       | `--to fhir` | `--code`, `--system`, `--version`, `--display` |          |
 
 An option a command does not take is `CLI_USAGE`, exit `2`. `--format` takes `hl7`, `fhir`, `dicom`,
 `x12`, `ccda`, `ncpdp`, `astm`, or `mllp`; any other value is `CLI_USAGE`. `--quiet` drops the
@@ -148,12 +148,12 @@ label, one manifest line per place it acted on, a count, and a note that any sur
 are keyed for this run alone. Covers `ccda`, `fhir`, `hl7`, `x12`. See
 [De-identify a message](./de-identify-a-message.md).
 
-| Outcome | Code | Exit |
-| --- | --- | --- |
-| Every place handled | | `0` |
-| The library could not handle some place | `CLI_DEID_INCOMPLETE` | `1` |
-| `astm`, `mllp`, `ncpdp` | `CLI_NOT_IMPLEMENTED` | `69` |
-| `dicom` | `CLI_FORMAT_UNSUPPORTED` | `65` |
+| Outcome                                                            | Code                     | Exit |
+| ------------------------------------------------------------------ | ------------------------ | ---- |
+| Every place handled                                                |                          | `0`  |
+| The library could not handle some place                            | `CLI_DEID_INCOMPLETE`    | `1`  |
+| `astm`, `mllp`, `ncpdp`                                            | `CLI_NOT_IMPLEMENTED`    | `69` |
+| `dicom`                                                            | `CLI_FORMAT_UNSUPPORTED` | `65` |
 | `@cosyte/deid` is not installed (checked before the input is read) | `CLI_PARSER_UNAVAILABLE` | `69` |
 
 On any outcome but the first, stdout is empty.
@@ -189,16 +189,16 @@ says the run did not finish. Split the input and run again.
 
 ## Exit codes
 
-| Code | Name in `EXIT` | Meaning |
-| --- | --- | --- |
-| `0` | `OK` | Success; `validate` found the input valid. |
-| `1` | `INVALID` | The command ran and the answer is no: `validate` found the input invalid, `convert` had an error-severity finding, `map-codes` found no mapping, or `redact` could not handle every place. |
-| `2` | `USAGE` | Unknown command, unknown or malformed option, or missing argument. |
-| `65` | `DATAERR` | The input could not be parsed, its format was not detected or is not supported by the command, it was empty, or it was over the size limit. |
-| `66` | `NOINPUT` | The file does not exist or cannot be read. |
-| `69` | `UNAVAILABLE` | The command cannot serve this input: an optional library is not installed, or a capability is not available (`redact` on a format `@cosyte/deid` has no adapter for, `validate --profile`). |
-| `70` | `SOFTWARE` | An unexpected internal error: a defect. |
-| `74` | `IOERR` | The output stream closed before the output was delivered, as when piping into `head`. |
+| Code | Name in `EXIT` | Meaning                                                                                                                                                                                     |
+| ---- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0`  | `OK`           | Success; `validate` found the input valid.                                                                                                                                                  |
+| `1`  | `INVALID`      | The command ran and the answer is no: `validate` found the input invalid, `convert` had an error-severity finding, `map-codes` found no mapping, or `redact` could not handle every place.  |
+| `2`  | `USAGE`        | Unknown command, unknown or malformed option, or missing argument.                                                                                                                          |
+| `65` | `DATAERR`      | The input could not be parsed, its format was not detected or is not supported by the command, it was empty, or it was over the size limit.                                                 |
+| `66` | `NOINPUT`      | The file does not exist or cannot be read.                                                                                                                                                  |
+| `69` | `UNAVAILABLE`  | The command cannot serve this input: an optional library is not installed, or a capability is not available (`redact` on a format `@cosyte/deid` has no adapter for, `validate --profile`). |
+| `70` | `SOFTWARE`     | An unexpected internal error: a defect.                                                                                                                                                     |
+| `74` | `IOERR`        | The output stream closed before the output was delivered, as when piping into `head`.                                                                                                       |
 
 The values are exported as [`EXIT`](./api/src.md#exit). Changing one is a breaking change. Each
 diagnostic code and its exit code is in [Diagnostic codes](./diagnostic-codes.md).

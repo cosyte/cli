@@ -1,4 +1,3 @@
 # What attw leaves out of this package's analysis, read by the shared gate (@cosyte/script-utils,
-# `cosyte-attw`). `node10` alone selects attw's node16 profile: the node10 resolution, which
-# predates `exports`, is not one this package promises.
-node10
+# `cosyte-attw`). Nothing is left out: `typesVersions` in package.json maps the `./mcp` subpath, so
+# a consumer whose TypeScript resolves the node10 way, which predates `exports`, finds its types.

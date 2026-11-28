@@ -24,17 +24,17 @@ to look inside a message, check it in CI, or hand it to an agent without writing
 
 ## What it does
 
-| Command | What it does |
-| --- | --- |
-| `parse` | Parse a message to typed JSON on stdout; an MLLP stream or an `--ndjson` input becomes one JSON line per record. |
-| `validate` | Run the library's own validation; the exit code carries the verdict. |
-| `inspect` | Print a structural summary: the message or resource type and its counts, never a field value. |
-| `fmt` | Write the message back out through the library's serializer. |
-| `convert` | Convert an HL7 v2 message to a FHIR R4 `Bundle` with `@cosyte/transform`. |
-| `map-codes` | Translate one code through a FHIR `ConceptMap` you supply, with `@cosyte/terminology`. |
-| `redact` (alias `deid`) | De-identify a message with `@cosyte/deid`, or refuse and print nothing. |
-| `completion` | Print a completion script for bash, zsh, or fish. |
-| `mcp` | Start the MCP server, the same as the `cosyte-mcp` command. |
+| Command                 | What it does                                                                                                     |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `parse`                 | Parse a message to typed JSON on stdout; an MLLP stream or an `--ndjson` input becomes one JSON line per record. |
+| `validate`              | Run the library's own validation; the exit code carries the verdict.                                             |
+| `inspect`               | Print a structural summary: the message or resource type and its counts, never a field value.                    |
+| `fmt`                   | Write the message back out through the library's serializer.                                                     |
+| `convert`               | Convert an HL7 v2 message to a FHIR R4 `Bundle` with `@cosyte/transform`.                                        |
+| `map-codes`             | Translate one code through a FHIR `ConceptMap` you supply, with `@cosyte/terminology`.                           |
+| `redact` (alias `deid`) | De-identify a message with `@cosyte/deid`, or refuse and print nothing.                                          |
+| `completion`            | Print a completion script for bash, zsh, or fish.                                                                |
+| `mcp`                   | Start the MCP server, the same as the `cosyte-mcp` command.                                                      |
 
 Not every command supports every format; [Format support](./format-support.md) has the table.
 
