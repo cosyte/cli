@@ -1,21 +1,28 @@
 name: Public-surface gate
 
-# No internal project bookkeeping on a surface a consumer reads: item identifiers, phase and wave
-# language, ADR numbers, internal paths and traceability markers belong in the changeset, the
-# commit, the PR and the umbrella's plans, never in README.md, docs-content/, the npm description
-# and keywords, the doc comments that compile into the shipped type declarations, or a diagnostic a consumer reads in their terminal.
+# A public repository holds no internal reference: no tracker, decision or standard id, no phase,
+# plan or wave name, no decision record number of another repository, no private repository name
+# or path, and no session id. Everything here is public, and a reader cannot open what such a
+# reference points to. Say what the software does and what changed instead.
 #
-# The scan is `pnpm check:no-internal-refs`, the shared gate from `@cosyte/script-utils`
-# (`cosyte-internal-refs`, ST34). This repository keeps only its axes, rules and self-test samples
-# in `scripts/internal-refs.json`. The bin comes from the installed dependencies, so this calls the
-# INSTALLING variant of the shared gate workflow.
+# WHAT SCANS. `pnpm check:no-internal-refs` runs `cosyte-internal-refs` from the
+# `@cosyte/script-utils` devDependency. It reads the public surface `scripts/internal-refs.json`
+# names (README.md, LICENSE, TRADEMARKS.md and docs-content/), the npm description and keywords,
+# the files under `.changeset/`, `CLAUDE.md`, `AGENTS.md` and `.github/workflows/` whole, and the
+# comments and string literals of the source under `src/` and `test/`. `scripts/internal-refs.json`
+# holds this package's own prefixes, designations and surface, and its extra rules. The shared gate
+# workflow does the plumbing (checkout, pnpm, Node, and the install the gate needs) and carries no
+# pattern, no allow-list and no file selection of its own: the command's exit status decides the job.
 #
 # THE JOB ID IS LOAD-BEARING. A called job's check run is named `<caller job id> / <inner job id>`,
-# so the job id `no-internal-refs` below publishes `no-internal-refs / public-surface`, the context
-# the ruleset requires. Renaming the job detaches that requirement with no error anywhere.
+# so the job id `no-internal-refs` below publishes `no-internal-refs / public-surface`. Renaming the
+# job detaches any ruleset entry that names it, with no error anywhere.
 #
-# It does not read the PR title, body or commit messages, where identifiers belong, so there is no
-# `edited` trigger. The release body is checked by the shared release pipeline.
+# WHAT THIS DOES NOT CHECK: the pull request title, its body and commit messages. There is no
+# `edited` trigger, since nothing here reads pull request text. A published release body is held to
+# the same rule by the shared release workflow, which refuses to publish one that breaks it.
+#
+# Run it locally with `pnpm check:no-internal-refs`.
 
 on:
   push:
@@ -33,7 +40,7 @@ permissions:
 jobs:
   # The check-run context prefix. See the note above before touching this id.
   no-internal-refs:
-    # A published reference (ST37): a `workflows-*` release of cosyte/.github. Those releases
+    # A published reference: a `workflows-*` release of cosyte/.github. Those releases
     # are immutable, so the tag is locked to one commit, and every caller in this repository
     # moves to the next reference together.
     uses: cosyte/.github/.github/workflows/gate-no-internal-refs-install.yml@ee3e8abed80294c3bb6bfcb4a6e54330be2df8b1 # workflows-2026-11-28-ee3e8abed802

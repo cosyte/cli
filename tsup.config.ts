@@ -9,9 +9,9 @@ import { cosyteTsup } from "@cosyte/tsup-config";
  *   - `index`: the programmatic API (the `.` subpath export), consumed via `import`.
  *   - `bin/cosyte`: the `cosyte` executable. tsup preserves its `#!/usr/bin/env node` shebang and
  *                        marks it executable; `package.json#bin` points at `dist/bin/cosyte.mjs`.
- *   - `mcp`: the MCP server surface (the `./mcp` subpath export, ADR 0022). The only entry
+ *   - `mcp`: the MCP server surface (the `./mcp` subpath export). The only entry
  *                        that pulls `@modelcontextprotocol/sdk`, so the SDK stays isolated from the
- *                        `.` / `cosyte parse` path (ADR 0021).
+ *                        `.` / `cosyte parse` path.
  *   - `bin/cosyte-mcp`: the `cosyte-mcp` executable: the stdio MCP server's process entry.
  */
 export default cosyteTsup({

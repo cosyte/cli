@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// CLI-7 release-shape gate: smoke the BUILT package the way a consumer will.
+// Release-shape gate: smoke the BUILT package the way a consumer will.
 //
 // Three things a source-only suite cannot catch, exercised against `dist/` (not `src/`):
 //   1. The `.` subpath library API imports as ESM *and* requires as CJS, and both drive a real

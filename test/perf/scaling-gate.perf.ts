@@ -131,8 +131,8 @@ function rebuildQuadratic(input: Uint8Array, terminator: number): Uint8Array {
 }
 
 /**
- * Print each axis's ratio and both phase times to stderr, so the CI log records how far from the
- * ceiling a green run was and how far the base phase was above the floor.
+ * Print each axis's ratio and both timings to stderr, so the CI log records how far from the
+ * ceiling a green run was and how far the base timing was above the floor.
  */
 function noteRatios(name: string, report: ScalingGateReport): void {
   for (const [axis, r] of [

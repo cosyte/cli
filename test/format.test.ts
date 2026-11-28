@@ -51,7 +51,7 @@ describe("detectFormat: confident matches route right", () => {
   });
 });
 
-describe("detectFormat: the six CLI-6 breadth formats (conservative, disjoint)", () => {
+describe("detectFormat: the six breadth formats (conservative, disjoint)", () => {
   it("detects X12 from a leading ISA interchange header", () => {
     expect(detectFormat(enc("ISA*00*          *00*          *ZZ*SENDER")).format).toBe("x12");
   });

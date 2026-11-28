@@ -166,8 +166,8 @@ export function* jsonChunks(
     let at = 0;
     while (at < s.length) {
       let end = Math.min(at + size, s.length);
-      // Keep a surrogate pair in one slice: end the slice before it, or past it when it is all the
-      // slice would hold.
+      // Keep a surrogate pair in one piece: end this piece before it, or past it when the pair is all
+      // the piece would hold.
       if (end < s.length && isHighSurrogate(s.charCodeAt(end - 1))) end += end - at > 1 ? -1 : 1;
       out += JSON.stringify(s.slice(at, end)).slice(1, -1);
       at = end;
