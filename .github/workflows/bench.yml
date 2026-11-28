@@ -158,4 +158,3 @@ jobs:
             bench-results/profile-base/
           if-no-files-found: warn
           retention-days: 30
-

@@ -41,6 +41,13 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "mcp": [
+        "./dist/mcp.d.ts"
+      ]
+    }
+  },
   "exports": {
     ".": {
       "import": {
@@ -68,7 +75,8 @@
     "dist",
     "README.md",
     "LICENSE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "TRADEMARKS.md"
   ],
   "sideEffects": false,
   "publishConfig": {
@@ -101,7 +109,7 @@
     "quality:raise": "cosyte-ratchet raise",
     "mutate": "cosyte-mutate",
     "mutate:full": "cosyte-mutate full",
-    "fuzz": "vitest run test/property/fuzz.property.test.ts",
+    "test:property": "vitest run test/property",
     "bench:reading": "cosyte-bench run --suite bench/cli.bench.mjs --target dist/index.mjs",
     "bench:compare": "cosyte-bench compare --suite bench/cli.bench.mjs",
     "bench:profile": "node --expose-gc --enable-source-maps bench/profile.mjs dist/index.mjs",
@@ -111,7 +119,6 @@
     "lint:examples": "node scripts/process-tool.mjs eslint examples --max-warnings=0",
     "phi-scan:examples": "cosyte-phi-scan examples/*.ts",
     "clean": "rm -rf dist coverage",
-    "vendor:refresh": "bash scripts/vendor-refresh.sh",
     "pack:docs": "cosyte-process pack-docs",
     "attw": "cosyte-attw",
     "api-surface": "cosyte-api-surface",

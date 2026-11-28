@@ -25,8 +25,7 @@ provenance/OIDC config, this doc) needs no further sign-off.
 `file:vendor/…tgz` dependency**, and two releases went out doing exactly that.
 
 They are now real npm ranges, `@cosyte/fhir` included: since `0.1.6` it is an optional dependency
-beside `@cosyte/transform` (see "The dependency swap, as actually done" below). No tarball under `vendor/` is wired to anything: `pnpm vendor:refresh` still
-refreshes the nine that remain, and removing them is a separate cleanup.
+beside `@cosyte/transform` (see "The dependency swap, as actually done" below). The tarballs that stayed under `vendor/`, wired to nothing, are removed.
 
 ### ▶ THIS STEP WAS SKIPPED TWICE, AND `0.0.1` + `0.0.2` ARE BROKEN ON npm BECAUSE OF IT
 
@@ -268,7 +267,7 @@ node scripts/release-install-gate.mjs # packs, INSTALLS the tarball outside this
 tarball somewhere else entirely, which is the only way the `file:vendor/*.tgz` shape ever surfaces.
 
 The gate in `AGENTS.md` runs `test:coverage` (held to `quality-floor.json` for `src/` and for each of `core`, `commands`, and `mcp`), `build`, `attw`,
-and `smoke`. The **Nightly fuzz** workflow (`.github/workflows/nightly-fuzz.yml`, `pnpm fuzz`)
+and `smoke`. The **Nightly fuzz** workflow (`.github/workflows/nightly-fuzz.yml`, `pnpm test:property`)
 runs the argv+stdin+MCP fuzz for a time budget per property, far past the per-PR count. A red in any of these means a real release
 would fail.
 

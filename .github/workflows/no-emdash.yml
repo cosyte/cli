@@ -7,8 +7,7 @@ name: Em-dash gate
 # The gate is the shared one: `pnpm check:no-emdash` runs `cosyte-no-emdash` from
 # @cosyte/script-utils, which matches the characters and every encoded form of them, in tracked
 # files and in their names. What this repository leaves out, and why, is in
-# `scripts/check-no-emdash.exclude`, which the gate reads for itself: the nine vendored tarballs,
-# one of which carries the dash's three bytes by DEFLATE coincidence.
+# `scripts/check-no-emdash.exclude`, which the gate reads for itself. It leaves nothing out today.
 #
 # TWO CONTEXTS, NOT ONE, AND THE JOB ID IS LOAD-BEARING. A called job's check run is named
 # `<caller job id> / <inner job id>`, so the job id `no-emdash` below publishes

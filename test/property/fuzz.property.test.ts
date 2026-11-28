@@ -19,7 +19,7 @@ import { amplified, fuzzTimeout } from "./_fuzz-config.js";
  * text.
  *
  * `pnpm test` runs each property at its base count. The nightly fuzz run
- * (`.github/workflows/nightly-fuzz.yml`, through the shared `nightly-fuzz.yml`) runs `pnpm fuzz`,
+ * (`.github/workflows/nightly-fuzz.yml`, through the shared `nightly-fuzz.yml`) runs `pnpm test:property`,
  * which runs this file for a time budget per property from a seed that changes every night, through
  * the `CLI_FUZZ_*` variables read by `_fuzz-config.ts`.
  */

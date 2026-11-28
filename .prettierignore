@@ -1,0 +1,22 @@
+# Prettier formats the whole tree (`cosyte-process.config.json` gives it "."). What it leaves out:
+
+# Generated and committed: the reference check and the export surface check compare these with
+# what their generators write, byte for byte.
+docs-content/api/
+release/
+CHANGELOG.md
+
+# The lockfile is the reviewed record of what installs, and a formatter would churn it.
+pnpm-lock.yaml
+
+# Fixtures are message bytes the tests read as written; reformatting one changes what it tests.
+test/__fixtures__/
+
+# Build, coverage, and mutation output, and the shared tooling CI checks out beside the tree.
+dist/
+coverage/
+reports/
+.stryker-tmp/
+.cosyte-ci-tooling/
+.cosyte-release-tooling/
+.cosyte-mutation-tooling/

@@ -13,12 +13,12 @@ schema, and every reply conforms to its tool's output schema. To register the se
 
 ## Tools
 
-| Tool | Title | Input | Runs |
-| --- | --- | --- | --- |
-| `parse` | Parse a healthcare message | `content` (required), `format` | `cosyte parse - --json` |
-| `validate` | Validate a healthcare message | `content` (required), `format` | `cosyte validate - --json` |
-| `inspect` | Inspect a healthcare message's structure | `content` (required), `format` | `cosyte inspect - --json` |
-| `convert` | Convert HL7 v2 to a FHIR R4 Bundle | `content` (required), `to` | `cosyte convert - --to fhir --json` |
+| Tool       | Title                                    | Input                          | Runs                                |
+| ---------- | ---------------------------------------- | ------------------------------ | ----------------------------------- |
+| `parse`    | Parse a healthcare message               | `content` (required), `format` | `cosyte parse - --json`             |
+| `validate` | Validate a healthcare message            | `content` (required), `format` | `cosyte validate - --json`          |
+| `inspect`  | Inspect a healthcare message's structure | `content` (required), `format` | `cosyte inspect - --json`           |
+| `convert`  | Convert HL7 v2 to a FHIR R4 Bundle       | `content` (required), `to`     | `cosyte convert - --to fhir --json` |
 
 - `content` is the message as text, fed to the command as if it were piped on stdin.
 - `format` is one of `hl7`, `fhir`, `dicom`, `x12`, `ccda`, `ncpdp`, `astm`, `mllp`; leave it out
@@ -32,31 +32,31 @@ schema, and every reply conforms to its tool's output schema. To register the se
 
 Every reply's structured content has these properties:
 
-| Property | Type | Present | Meaning |
-| --- | --- | --- | --- |
-| `ok` | boolean | always | `true` when the call produced data, a negative verdict included. |
-| `status` | string | always | `success`, `verdict`, or `failed`. |
-| `exit` | integer | always | The exit code the command ended with; see [Exit codes](./reference-commands.md#exit-codes). |
-| `code` | string | on `failed` | The diagnostic code; see [Diagnostic codes](./diagnostic-codes.md). |
-| `data` | object | unless `failed` | The tool's payload, below. |
+| Property | Type    | Present         | Meaning                                                                                     |
+| -------- | ------- | --------------- | ------------------------------------------------------------------------------------------- |
+| `ok`     | boolean | always          | `true` when the call produced data, a negative verdict included.                            |
+| `status` | string  | always          | `success`, `verdict`, or `failed`.                                                          |
+| `exit`   | integer | always          | The exit code the command ended with; see [Exit codes](./reference-commands.md#exit-codes). |
+| `code`   | string  | on `failed`     | The diagnostic code; see [Diagnostic codes](./diagnostic-codes.md).                         |
+| `data`   | object  | unless `failed` | The tool's payload, below.                                                                  |
 
-| `status` | `ok` | Marked as an error | When |
-| --- | --- | --- | --- |
-| `success` | `true` | no | The command exited `0`. |
-| `verdict` | `true` | no | The command produced output and exited non-zero: an invalid message from `validate`, an error-severity finding from `convert`, or a failed record in a `parse` stream. |
-| `failed` | `false` | yes | The command produced no output: a usage error, input it could not read or parse, a missing library, or an internal error. |
+| `status`  | `ok`    | Marked as an error | When                                                                                                                                                                   |
+| --------- | ------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `success` | `true`  | no                 | The command exited `0`.                                                                                                                                                |
+| `verdict` | `true`  | no                 | The command produced output and exited non-zero: an invalid message from `validate`, an error-severity finding from `convert`, or a failed record in a `parse` stream. |
+| `failed`  | `false` | yes                | The command produced no output: a usage error, input it could not read or parse, a missing library, or an internal error.                                              |
 
 The reply's text content is the same structured object, serialized as JSON. An unknown tool name,
 or a call without a string `content`, is `failed` with `CLI_USAGE` and exit `2`, and echoes neither.
 
 ## Payloads
 
-| Tool | `data` |
-| --- | --- |
-| `parse` | `{ format, model, warnings }` for one message; `{ records }` for a multi-record input such as an MLLP stream, one entry per record. |
-| `validate` | `{ format, valid, findings }`. Each finding is `{ code, severity, location }`. |
-| `inspect` | `{ format, ... }`: the format's counts and type codes, as `cosyte inspect --json` prints them. |
-| `convert` | `{ format, bundle, findings }`: `format` is `fhir`, `bundle` the FHIR R4 `Bundle`. |
+| Tool       | `data`                                                                                                                              |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `parse`    | `{ format, model, warnings }` for one message; `{ records }` for a multi-record input such as an MLLP stream, one entry per record. |
+| `validate` | `{ format, valid, findings }`. Each finding is `{ code, severity, location }`.                                                      |
+| `inspect`  | `{ format, ... }`: the format's counts and type codes, as `cosyte inspect --json` prints them.                                      |
+| `convert`  | `{ format, bundle, findings }`: `format` is `fhir`, `bundle` the FHIR R4 `Bundle`.                                                  |
 
 ## Example
 
