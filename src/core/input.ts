@@ -234,16 +234,25 @@ async function* readerAsChunks(read: () => Promise<Uint8Array>): AsyncGenerator<
   yield* oneChunk(await read());
 }
 
-/** Re-attach the chunks detection consumed to the front of the unread remainder. */
+/**
+ * Re-attach the chunks detection consumed to the front of the unread remainder. A consumer that stops
+ * early (a write to a closed pipe ends the record loop) finishes this generator, and the `finally`
+ * finishes the remainder with it, so the file it reads is closed. Left to the garbage collector, the
+ * open file handle is an uncaught error on Node 26, and the run exited 1 instead of 74.
+ */
 async function* rejoin(
   head: readonly Uint8Array[],
-  rest: AsyncIterator<Uint8Array>,
+  rest: AsyncGenerator<Uint8Array>,
 ): AsyncGenerator<Uint8Array> {
-  for (const chunk of head) yield chunk;
-  for (;;) {
-    const step = await rest.next();
-    if (step.done === true) return;
-    yield step.value;
+  try {
+    for (const chunk of head) yield chunk;
+    for (;;) {
+      const step = await rest.next();
+      if (step.done === true) return;
+      yield step.value;
+    }
+  } finally {
+    await rest.return(undefined);
   }
 }
 

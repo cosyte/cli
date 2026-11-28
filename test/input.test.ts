@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveInput } from "../src/core/input.js";
+import { resolveInput, resolveInputStream } from "../src/core/input.js";
 import { EXIT } from "../src/core/exit-codes.js";
 import { CLI_CODES, CliError } from "../src/core/diagnostics.js";
 import type { RunDeps } from "../src/core/io.js";
@@ -86,5 +86,60 @@ describe("resolveInput: the shared input + format front door", () => {
       readStdin: () => Promise.resolve(new Uint8Array()),
     };
     await expect(resolveInput("x.json", undefined, boom, "parse")).rejects.toThrow("unexpected");
+  });
+});
+
+describe("resolveInputStream releases the input when the consumer stops early", () => {
+  /**
+   * A chunk source that records whether it was finished. A real file source closes its file handle
+   * only when it is finished, and Node 26 turns a file handle left for the garbage collector into an
+   * uncaught error: a consumer that closed the pipe early then saw exit 1 instead of 74.
+   */
+  function trackedSource(chunks: readonly string[]): {
+    readonly deps: RunDeps;
+    readonly finished: () => boolean;
+  } {
+    let finished = false;
+    async function* source(): AsyncGenerator<Uint8Array> {
+      try {
+        for (const c of chunks) yield await Promise.resolve(new TextEncoder().encode(c));
+      } finally {
+        finished = true;
+      }
+    }
+    const deps: RunDeps = {
+      readFile: () => Promise.reject(new Error("unused")),
+      readStdin: () => Promise.reject(new Error("unused")),
+      openFile: () => source(),
+    };
+    return { deps, finished: () => finished };
+  }
+
+  it("finishes the source when the consumer stops inside the detection window", async () => {
+    const t = trackedSource([
+      '{"resourceType":"Patient","id":"r0"}\n',
+      '{"resourceType":"Patient"}\n',
+    ]);
+    const r = await resolveInputStream("records.ndjson", "fhir", t.deps, "parse");
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const it = r.input.chunks[Symbol.asyncIterator]();
+    await it.next();
+    expect(t.finished()).toBe(false);
+    await it.return?.(undefined);
+    expect(t.finished()).toBe(true);
+  });
+
+  it("finishes the source when the consumer stops after the detection window", async () => {
+    const t = trackedSource(["a".repeat(600), "b", "c"]);
+    const r = await resolveInputStream("records.ndjson", "fhir", t.deps, "parse");
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const it = r.input.chunks[Symbol.asyncIterator]();
+    await it.next();
+    await it.next();
+    expect(t.finished()).toBe(false);
+    await it.return?.(undefined);
+    expect(t.finished()).toBe(true);
   });
 });
