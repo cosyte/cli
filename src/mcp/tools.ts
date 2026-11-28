@@ -203,7 +203,8 @@ export const TOOL_DEFS: readonly McpToolDef[] = [
     name: "parse",
     title: "Parse a healthcare message",
     description:
-      "Parse a healthcare message (HL7 v2 or FHIR R4) to typed JSON. Format is autodetected by content. " +
+      "Parse a healthcare message (HL7 v2, FHIR R4, X12, ASTM, NCPDP, or HL7 v2 in an MLLP frame) to " +
+      "typed JSON. Format is autodetected by content. " +
       "Returns the parsed model plus value-free warnings.",
     inputSchema: {
       type: "object",
@@ -295,7 +296,8 @@ export const TOOL_DEFS: readonly McpToolDef[] = [
     title: "Convert HL7 v2 to a FHIR R4 Bundle",
     description:
       "Convert an HL7 v2 message to a FHIR R4 Bundle via @cosyte/transform. Returns the converted " +
-      "Bundle; an error-severity conversion issue is reported with ok=false.",
+      'Bundle; a conversion with an error-severity issue is a verdict (ok=true, status="verdict", ' +
+      "exit=1) that still carries the Bundle.",
     inputSchema: {
       type: "object",
       properties: {

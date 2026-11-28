@@ -13,11 +13,16 @@ Write it there and do not hand-edit `CHANGELOG.md`, whose sections above
   under the entry's bullet, so a heading would render inside the published release section. Use an
   inline code span instead.
 
-Add a changeset for every meaningful change:
+A change to anything in the npm tarball gets a changeset: `src/`, `README.md`, or a `package.json`
+field npm shows. Create it with:
 
 ```bash
 pnpm changeset
 ```
+
+A change to `docs-content/`, tests, CI, or scripts gets none, and never an empty changeset
+(`changeset add --empty`): only a changeset starts a release, and one that bumps nothing sends a
+release through approval that publishes nothing.
 
 While the version is below 1.0, every release is a **patch**, including a breaking change (a renamed or removed command,
 flag, output field, exit code or diagnostic code) and new capability. Call a break out in the
