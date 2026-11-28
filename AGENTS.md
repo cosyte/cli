@@ -60,6 +60,7 @@ pnpm check:claude-card
 pnpm check:catalog
 pnpm check:process
 pnpm check:docs-content
+pnpm check:docs-reference
 # no-emdash and no-internal-refs
 pnpm check:no-emdash
 pnpm check:no-internal-refs
@@ -76,6 +77,8 @@ pnpm check:no-internal-refs
   name what the caller chose (a command, flag, format, or path), never what the input held.
   `--unsafe-show-values` is the one opt-in, off by default. A change to an output path adds a test
   that a planted synthetic value does not appear without that flag.
+- After a change to an export or its TSDoc, run `pnpm docs:reference` and commit the pages in
+  `docs-content/api/` with it: `pnpm check:docs-reference` fails on a stale page.
 - After an intended change to the export surface, run `pnpm build` and then
   `pnpm api-surface --all --write`, and commit `release/public-api.json` and
   `release/public-api-mcp.json` with it: a test fails when a fresh build differs from the record.
