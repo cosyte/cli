@@ -10,7 +10,7 @@ import type { RunDeps } from "../src/core/io.js";
 import { dispatchTool, type McpToolResult } from "../src/mcp/tools.js";
 
 /**
- * The load-bearing PHI safety layer (cli roadmap §7): the parsed model goes to **stdout** (the
+ * The load-bearing PHI safety layer: the parsed model goes to **stdout** (the
  * explicit data channel), but **no input value ever reaches stderr**: under any command, flag, or
  * failure mode. Our synthetic fixtures carry sentinel identifiers; this suite proves they appear only
  * on the stdout data channel and never in a diagnostic.

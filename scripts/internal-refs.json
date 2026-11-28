@@ -1,6 +1,6 @@
 {
   "$comment": [
-    "The axes of the shared internal-reference gate (@cosyte/script-utils, `cosyte-internal-refs`, ST34) for this repository: no item identifiers, phase or wave words, ADR numbers, internal paths or traceability markers on what a consumer reads. That is the README, LICENSE, docs-content/, the npm description and keywords, the doc comments that compile into the shipped declarations, and the string literals in src/, which reach a consumer as a diagnostic a consumer reads in their terminal.",
+    "The axes of the shared internal-reference gate (@cosyte/script-utils, `cosyte-internal-refs`) for this repository: no item identifiers, phase or wave words, ADR numbers, internal paths or traceability markers on what a consumer reads. That is the README, LICENSE, docs-content/, the npm description and keywords, the doc comments that compile into the shipped declarations, and the string literals in src/, which reach a consumer as a diagnostic a consumer reads in their terminal.",
     "The samples are the ones this repository's own gate carried, so every self-test it ran still runs here.",
     "slice-after-the-or-each and phase-before-a-prose-word keep what this repository's own gate caught and the shared rules let through since 0.1.5 and 0.1.6: `the` and `each` before `slice`, and `phase` before a prose word or after a hyphenated word.",
     "internal-roadmap-citation: a named roadmap (`the cli roadmap`, `the deid roadmap`) or a section of one (`roadmap §7`) is our planning, not the product's. SYNTH stays a prefix here, so `SYNTH-MSG-0001` is a hit."
@@ -59,6 +59,7 @@
   "surfacePaths": [
     "README.md",
     "LICENSE",
+    "TRADEMARKS.md",
     "docs-content"
   ],
   "accountedTarballFiles": [
