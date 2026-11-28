@@ -4,13 +4,18 @@ How the `cosyte` CLI (and its twin `cosyte-mcp` server, one package, two bins) g
 gotchas worth not rediscovering. The suite-wide mechanics live in `RELEASING.md` in cosyte/config;
 this file is the CLI-specific overlay.
 
-## The two founder stops (nothing crosses them unattended)
+## Who approves a release
 
-1. **Flipping the repo public** (`PUB-FLIP`).
-2. **The real `npm publish`.**
+Nothing reaches npm until a maintainer approves the publish run in the protected `release`
+environment.
 
-Both are standing human gates. Everything up to them (the changeset, the version PR, the publish
-**dry-run**, provenance/OIDC config, this doc) is agent-shippable. The publish itself is not.
+- **A patch release does not wait.** Once the "Version Packages" PR's required checks are green, the
+  maintainer who takes it up merges it and approves the `release` environment.
+- **A minor or major version waits** for an explicit decision to make that version. Read the version
+  bump in the "Version Packages" PR's diff before merging it.
+
+Everything before the approval (the changeset, the version PR, the publish **dry-run**,
+provenance/OIDC config, this doc) needs no further sign-off.
 
 ## The vendor → npm dep swap (done, with one dep that could not follow)
 
@@ -190,7 +195,7 @@ Releases run on [Changesets](https://github.com/changesets/changesets):
    changeset summaries.
 3. Merging that PR runs the workflow again; with no pending changesets it runs `pnpm run release`
    (`changeset publish`) inside the **protected `release` environment**: the approval gate. Nothing
-   reaches npm without a deliberate human ack.
+   reaches npm until a maintainer approves that run (see "Who approves a release" above).
 
 The publish uses **npm trusted publishing**: the `release` job authenticates with GitHub's OIDC
 identity, so no npm token is stored or passed. See "Provenance & OIDC" below.
@@ -271,7 +276,7 @@ would fail.
 > `cosyte-mcp` are free as global bin names on npm **before** `PUB-FLIP`. A collision surfaces only at
 > publish time.
 
-## The publish checklist (for the human at the gate)
+## The publish checklist (for the maintainer who approves)
 
 Steps 1, 2 and 3 are **already done**. Step 2 is the one that was skipped twice.
 
@@ -280,15 +285,15 @@ packs this tree, installs the tarball outside the repo and runs both bins on eve
 and the publishing job `needs:` it. What is left for a human is the one check that gate does not
 make: the version string.
 
-1. ~~`PUB-FLIP` the repo public (founder stop 1).~~ Done; the repo is public.
+1. ~~`PUB-FLIP` the repo public.~~ Done; the repo is public.
 2. ~~Swap the vendored `file:` deps for real `@cosyte/*` npm ranges.~~ Done; see "The dependency swap,
    as actually done" above for what could and could not be swapped, and for the measurements behind
    it. `@cosyte/fhir` is on the registry now and declared as an optional dependency, and
    `@cosyte/transform` resolves (see above).
 3. ~~Confirm the `cosyte` / `cosyte-mcp` bin names are free on npm.~~ Done; `0.0.1` owns both.
-4. Land the release changeset; approve the **"Version Packages"** PR.
-5. Approve the protected `release` environment to publish (founder stop 2). Provenance attaches
-   automatically.
+4. Land the release changeset; merge the **"Version Packages"** PR once its required checks are
+   green (a minor or major waits for an explicit decision, see "Who approves a release" above).
+5. Approve the protected `release` environment to publish. Provenance attaches automatically.
 6. **A HUMAN STEP, AND STILL ONE: check the version string the published bin prints.** The install
    gate proves the published version can be installed and run; it deliberately does not assert WHICH
    version the bin reports, because a wrong version string and an uninstallable package are different
