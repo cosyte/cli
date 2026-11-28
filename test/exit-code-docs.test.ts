@@ -142,14 +142,18 @@ function surfaceOf(rel: string): Surface {
   return { name: rel, text: readFileSync(join(ROOT, rel), "utf-8") };
 }
 
-/** Every shipped surface: the README, every source file, every published docs page. */
+/**
+ * Every shipped surface: the README, every source file, every published docs page. Each is named by
+ * its repository path with forward slashes, on every system: `readdirSync` returns `core\run.ts` on
+ * Windows, which would match none of the names this file looks up.
+ */
 function sweep(): Surface[] {
   const out: Surface[] = [surfaceOf(README)];
   for (const rel of readdirSync(join(ROOT, "src"), { recursive: true, encoding: "utf-8" })) {
-    if (rel.endsWith(".ts")) out.push(surfaceOf(join("src", rel)));
+    if (rel.endsWith(".ts")) out.push(surfaceOf(`src/${rel.replaceAll("\\", "/")}`));
   }
   for (const rel of readdirSync(join(ROOT, "docs-content"), { encoding: "utf-8" })) {
-    if (rel.endsWith(".md")) out.push(surfaceOf(join("docs-content", rel)));
+    if (rel.endsWith(".md")) out.push(surfaceOf(`docs-content/${rel}`));
   }
   return out;
 }

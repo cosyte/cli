@@ -98,13 +98,27 @@ jobs:
   # - `bench-compare` (pull requests only): bench/cli.bench.mjs timed on the base build and the
   #   head build, interleaved on one runner, the sizes marked `compare` only. Advisory: it never
   #   fails, so never require it.
-  # The reference also carries the jobs `coverage-ratchet`, `mutation`, `bun` and `deno`, each off by
-  # default and not switched on here, so each is a skipped context that requires nothing.
+  #
+  # THE TESTING STANDARD'S PULL REQUEST JOBS are switched on here too, each beside `verify`:
+  # - `verify` runs on Linux, Windows and macOS (`os`), so each Node line emits one context per
+  #   system, `ci / verify (<node>, <os>)`.
+  # - `bun` and `deno` run `pnpm test` under Bun and under Deno. The few test files that start Node
+  #   itself as a process are left out under Deno, each with its reason, in vitest.config.ts.
+  # - `coverage-ratchet` runs `test:coverage` and holds it to quality-floor.json: every changed line
+  #   coverage counts must run, and no floor may be lowered or removed.
+  # - `mutation` mutates the source files a pull request changed and requires every mutant in the
+  #   changed lines to be killed (stryker.config.mjs, vitest.mutation.config.ts).
+  # A new context arrives NOT REQUIRED (see the banner above) until a ruleset names it.
   ci:
     uses: cosyte/.github/.github/workflows/ci.yml@ee3e8abed80294c3bb6bfcb4a6e54330be2df8b1 # workflows-2026-11-28-ee3e8abed802
     with:
       run-phi-scan: true
       node-versions: '["22", "24", "26"]'
+      os: '["ubuntu-latest", "windows-latest", "macos-latest"]'
+      run-bun: true
+      run-deno: true
+      run-coverage-ratchet: true
+      run-mutation: true
       run-scaling-gate: true
       run-bench-compare: true
       bench-suites: bench/cli.bench.mjs

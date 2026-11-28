@@ -64,7 +64,7 @@ them as a catch-all identifier.
 ```bash
 cosyte redact visit.hl7 > clean.hl7 2> manifest.txt; echo "exit $?"
 grep -E 'blocked|CLI_DEID' manifest.txt
-wc -c < clean.hl7
+[ -s clean.hl7 ] || echo "clean.hl7 is empty"
 ```
 
 ```text
@@ -72,7 +72,7 @@ exit 1
 cosyte: redact: OTHER_UNIQUE_ID block PV1-19[0] x1 blocked DEID_LOCUS_BLOCKED
 cosyte: redact: hl7: 6 loci acted on (3 transformed, 2 removed, 1 blocked)
 cosyte: CLI_DEID_INCOMPLETE: @cosyte/deid blocked 1 of 6 loci in this hl7 input; no output was emitted
-0
+clean.hl7 is empty
 ```
 
 `clean.hl7` is empty. The command has no option that turns a block into a removal; to de-identify

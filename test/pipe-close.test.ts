@@ -477,7 +477,8 @@ describe("the negative control: the platform's own behaviour without these handl
       expect(r.code).toBe(1);
       expect(r.code).not.toBe(EXIT.IOERR);
       expect(r.stderr).toContain("EPIPE");
-      expect(r.stderr).toMatch(/\s+at\s+\S+:\d+/);
+      // A stack frame: `at <file>:<line>`, or `at <function> (<file>:<line>` as Bun writes every one.
+      expect(r.stderr).toMatch(/\s+at\s+(?:\S+\s+\()?\S+:\d+/);
       // The exact shapes `expectValueFree` refuses: without this, that helper could be asserting
       // the absence of text that never appears on any platform.
       expect(() => expectValueFree(r.stderr)).toThrow();
