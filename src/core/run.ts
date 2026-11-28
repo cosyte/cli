@@ -106,6 +106,8 @@ Exit codes:
   2   usage error        69  unavailable (a capability is not wired here, e.g. redact on a
                              format @cosyte/deid has no adapter for)
                          70  internal error
+                         74  output error (the output stream closed early, e.g. a pipe
+                             into head)
 
 PHI posture: the parsed model goes to stdout (the data channel you chose); every diagnostic on
 stderr is value-free (codes and positions only, never a field value) unless you pass the loud,

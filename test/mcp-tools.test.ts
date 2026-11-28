@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { RunDeps } from "../src/core/io.js";
 import { CLI_CODES, CliError, type CliCode } from "../src/core/diagnostics.js";
 import { EXIT } from "../src/core/exit-codes.js";
+import { OP_SUPPORT } from "../src/core/parsers.js";
 import { dispatchTool, TOOL_DEFS, type McpToolResult } from "../src/mcp/tools.js";
 import { assertConforms, schemaViolations } from "./helpers/schema-conformance.js";
 
@@ -67,6 +68,32 @@ describe("TOOL_DEFS", () => {
       expect(t.inputSchema.required).toContain("content");
       expect(t.description.length).toBeGreaterThan(0);
     }
+  });
+
+  it("names in the parse description every format the parse tool supports", () => {
+    const parse = TOOL_DEFS.find((t) => t.name === "parse");
+    const parseable = Object.entries(OP_SUPPORT)
+      .filter(([, ops]) => ops.has("parse"))
+      .map(([format]) => format);
+    expect(parseable.length).toBeGreaterThan(2);
+    const names: Readonly<Record<string, string>> = {
+      hl7: "HL7 v2",
+      fhir: "FHIR R4",
+      x12: "X12",
+      astm: "ASTM",
+      ncpdp: "NCPDP",
+      mllp: "MLLP",
+    };
+    for (const format of parseable) {
+      expect(names[format], `a display name for ${format}`).toBeDefined();
+      expect(parse?.description, `parse names ${format}`).toContain(names[format]);
+    }
+  });
+
+  it("describes a convert error-severity issue as the verdict it returns, not as ok=false", () => {
+    const convert = TOOL_DEFS.find((t) => t.name === "convert");
+    expect(convert?.description).not.toContain("ok=false");
+    expect(convert?.description).toContain('status="verdict"');
   });
 
   it("declares an output schema and a title for every advertised tool (none lacks one)", () => {
