@@ -1,25 +1,74 @@
+import { readFileSync } from "node:fs";
+
 import { cosyteVitest } from "@cosyte/vitest-config";
+import { configDefaults } from "vitest/config";
+
+/** The coverage metrics `quality-floor.json` holds, each a percentage. */
+interface CoverageFloor {
+  readonly lines: number;
+  readonly branches: number;
+  readonly functions: number;
+  readonly statements: number;
+}
 
 /**
- * Vitest config for @cosyte/cli from the shared @cosyte/vitest-config standard.
+ * The coverage floor, read from `quality-floor.json`, the one place the number is written.
+ * `pnpm quality:check` (the coverage ratchet) reads the same file, so the threshold here and the
+ * floor the ratchet holds cannot disagree.
+ */
+const FLOOR: CoverageFloor = (
+  JSON.parse(readFileSync(new URL("quality-floor.json", import.meta.url), "utf8")) as {
+    packages: { ".": { coverage: CoverageFloor } };
+  }
+).packages["."].coverage;
+
+/**
+ * The directories of `src/` held to the floor on their own as well as in total: `core` (dispatch,
+ * format autodetection, exit codes, diagnostics, I/O), `commands` (the command handlers) and `mcp`
+ * (the MCP server and its tools). The thin `bin/` process adapter is excluded from coverage at the
+ * source, in a `v8 ignore` block: it is glue over the covered core.
+ */
+const COVERAGE_DIRS = ["core", "commands", "mcp"];
+
+/**
+ * Test files left out under Deno, each with its reason. The shared Deno job runs the suite with no
+ * `node` on PATH, so a test that starts Node, `tsx` or `pnpm` as a process cannot start it there.
+ * The library API these tests reach runs under Deno in every other file; what is left out is the
+ * Node process around the `cosyte` and `cosyte-mcp` bins, which declare `#!/usr/bin/env node`.
  *
- * `@cosyte/cli` is a `bin` package organised as a command tree: `core` (dispatch, format
- * autodetection, exit codes, diagnostics, I/O) and `commands` (the command handlers). Both get the
- * per-directory >= 90 coverage gate on top of the global gate. The thin `bin/` process adapter is
- * coverage-excluded at the source (a `/* v8 ignore *​/` block). It is glue over the covered core.
- *
- * Coverage is gated at 100% for lines, branches, functions and statements across every file in
- * `src/` (barrels excepted, per the shared standard), enforced by `pnpm test:coverage`. A threshold
- * only rises: a line that truly cannot be reached carries an inline `v8 ignore` comment naming its
- * reason, never a lowered number here.
+ * - `test/pipe-close.test.ts`: it starts each bin through `tsx` and closes its stdout, to prove how
+ *   the Node process exits.
+ * - `test/release-install-gate.test.ts`: it runs `scripts/release-install-gate.mjs`, which packs the
+ *   package with pnpm and installs it with npm.
+ * - `test/docs-content.test.ts`: it runs `pnpm build`, whose build tool needs Node.
+ */
+const DENO_EXCLUDES: readonly string[] = [
+  "test/pipe-close.test.ts",
+  "test/release-install-gate.test.ts",
+  "test/docs-content.test.ts",
+];
+
+const runtimeExcludes = "Deno" in globalThis ? DENO_EXCLUDES : [];
+
+/**
+ * Vitest config for @cosyte/cli from the shared @cosyte/vitest-config standard. Coverage counts every
+ * file in `src/` that holds code, an `index.ts` with code of its own included (a file of nothing but
+ * re-exports is left out), and `pnpm test:coverage` fails below the floor. A line that truly cannot
+ * be reached carries an inline `v8 ignore` comment naming its reason, never a lowered floor.
  */
 export default cosyteVitest({
-  coverageDirs: ["core", "commands"],
-  coverageThresholds: { lines: 100, branches: 100, functions: 100, statements: 100 },
+  coverageDirs: COVERAGE_DIRS,
+  coverageThresholds: {
+    ...FLOOR,
+    ...Object.fromEntries(COVERAGE_DIRS.map((dir) => [`src/${dir}/**`, { ...FLOOR }])),
+  },
   test: {
     globals: false,
     environment: "node",
     include: ["test/**/*.test.ts", "src/**/*.test.ts"],
+    ...(runtimeExcludes.length > 0
+      ? { exclude: [...configDefaults.exclude, ...runtimeExcludes] }
+      : {}),
     testTimeout: 10_000,
     hookTimeout: 10_000,
   },

@@ -1,0 +1,13 @@
+{
+  "$comment": "The coverage floor is what the suite measured when this file was written: 100 on every metric, barrels included. vitest.config.ts reads it for src/ and for each coverage directory. A floor only rises: raise it with `pnpm quality:raise` after a full mutation run, in a pull request. The mutation floor is set from the first full run.",
+  "packages": {
+    ".": {
+      "coverage": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      }
+    }
+  }
+}
