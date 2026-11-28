@@ -114,6 +114,7 @@
     "vendor:refresh": "bash scripts/vendor-refresh.sh",
     "pack:docs": "cosyte-process pack-docs",
     "attw": "cosyte-attw",
+    "api-surface": "cosyte-api-surface",
     "version": "changeset version && node scripts/sync-version.mjs && cosyte-process format",
     "release": "changeset publish",
     "prepublishOnly": "pnpm clean && pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm attw",
@@ -149,6 +150,7 @@
     "fast-check": "4.10.2",
     "simple-git-hooks": "2.14.0",
     "tsx": "4.23.15",
+    "typescript": "5.9.3",
     "vite": "8.3.6",
     "vitest": "5.1.0"
   },

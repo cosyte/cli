@@ -692,3 +692,44 @@ describe("redact: the documented capability matches the shipped one", () => {
     expect(help).not.toMatch(/not yet wired|gated on @cosyte\/deid/i);
   });
 });
+
+/**
+ * The export surface record. `release/public-api.json` (the `.` entry) and
+ * `release/public-api-mcp.json` (`./mcp`) are the written-down public type surface, generated from
+ * the built declarations by `cosyte-api-surface`. Nothing in lint, typecheck, or the other tests
+ * fails when an export leaves the declarations or changes shape, so this compares the build above
+ * with the record and fails on any difference. It never rewrites the record: after an intended
+ * change, run `pnpm build`, then `pnpm api-surface --all --write`, and review the diff.
+ */
+describe("the export surface record", () => {
+  const bin = join(root, "node_modules", ".bin", "cosyte-api-surface");
+  const surface = (args: readonly string[]): { status: number | null; out: string } => {
+    const r = spawnSync(bin, [...args], { cwd: root, encoding: "utf8", timeout: 60_000 });
+    return { status: r.status, out: `${r.stdout}${r.stderr}` };
+  };
+
+  it("matches the build for every entry point", () => {
+    const r = surface(["--all"]);
+    expect(r.out).toMatch(/public-api\.json \(\d+ exports\)/);
+    expect(r.out).toMatch(/public-api-mcp\.json \(\d+ exports\)/);
+    expect(r.status, r.out).toBe(0);
+  }, 60_000);
+
+  it("fails, naming the export, when the record and the build differ", () => {
+    const record = JSON.parse(readFileSync(join(root, "release", "public-api.json"), "utf8")) as {
+      exports: { name: string }[];
+    };
+    const removed = record.exports[0]?.name ?? "";
+    expect(removed).not.toBe("");
+    const dir = mkdtempSync(join(tmpdir(), "cli-api-surface-"));
+    try {
+      const drifted = join(dir, "public-api.json");
+      writeFileSync(drifted, JSON.stringify({ ...record, exports: record.exports.slice(1) }));
+      const r = surface(["--inventory", drifted]);
+      expect(r.status).toBe(1);
+      expect(r.out).toContain(removed);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 60_000);
+});
