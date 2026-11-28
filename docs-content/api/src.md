@@ -277,6 +277,67 @@ How many parse warnings the round-trip surfaced (value-free count only).
 
 ***
 
+### OutputSink
+
+The stdout side of the `cosyte` bin, from [createOutputSink](#createoutputsink): every chunk of the data channel
+goes through [OutputSink.write](#write), which waits for the consumer and keeps count of what it was
+owed.
+
+#### Properties
+
+##### delivered
+
+> `readonly` **delivered**: `boolean`
+
+Whether every write was acknowledged without an error and the stream is still open.
+
+##### open
+
+> `readonly` **open**: `boolean`
+
+Whether the stream is still open: no error and no close seen.
+
+##### produced
+
+> `readonly` **produced**: `boolean`
+
+Whether anything was written (or attempted) at all.
+
+#### Methods
+
+##### flushed()
+
+> **flushed**(): `Promise`\<`void`\>
+
+Resolve once every queued write has been acknowledged or has failed, or the stream has closed.
+
+###### Returns
+
+`Promise`\<`void`\>
+
+##### write()
+
+> **write**(`chunk`): `Promise`\<`void`\> \| `undefined`
+
+Queue `chunk` on the stream. Returns a promise when the stream's buffer is full, which settles
+when the stream drains (or closes, or fails): the caller writes nothing more until then.
+
+###### Parameters
+
+###### chunk
+
+`string`
+
+###### Returns
+
+`Promise`\<`void`\> \| `undefined`
+
+###### Throws
+
+When the stream has already closed or failed: nothing more can be delivered.
+
+***
+
 ### ParseResult
 
 The result of wrapping a parser's `parse`: the library's parsed model + its value-free warnings.
@@ -442,12 +503,18 @@ Read all of stdin's bytes.
 
 ##### writeStdout?
 
-> `readonly` `optional` **writeStdout?**: (`chunk`) => `void`
+> `readonly` `optional` **writeStdout?**: (`chunk`) => `unknown`
 
-Optional: write one piece of the data channel **as it is produced**. When present, a multi-record
-`parse` writes each record's NDJSON line through here instead of accumulating them, and the
-returned result's `stdout` is empty because the output has already been delivered. May throw (a
-consumer that closed the pipe); the caller turns that into a value-free
+Optional: write one piece of the data channel **as it is produced**. When present, `parse` writes
+its output through here instead of returning it: each record's NDJSON line on a multi-record
+input, and a single message's JSON in bounded pieces, and the returned result's `stdout` is empty
+because the output has already been delivered.
+
+Returning a promise says the consumer is behind (the stream's buffer is full): no more output is
+produced, and no more input read for it, until the promise settles. [createOutputSink](#createoutputsink)
+returns one exactly when the stream asks for a `drain`. Any other return value is ignored, so a
+sink written as `(chunk) => lines.push(chunk)` still fits. May throw, or return a promise that
+rejects (a consumer that closed the pipe); the caller turns either into a value-free
 `CLI_OUTPUT_WRITE_FAILED`.
 
 ###### Parameters
@@ -458,7 +525,7 @@ consumer that closed the pipe); the caller turns that into a value-free
 
 ###### Returns
 
-`void`
+`unknown`
 
 ***
 
@@ -888,6 +955,14 @@ process.exitCode = EXIT.OK; // => 0
 
 ***
 
+### JSON\_CHUNK\_CHARS
+
+> `const` **JSON\_CHUNK\_CHARS**: `number`
+
+The piece size [jsonChunks](#jsonchunks) aims for: 64 Ki characters, a pipe buffer's worth or so.
+
+***
+
 ### KNOWN\_FORMATS
 
 > `const` **KNOWN\_FORMATS**: readonly [`CosyteFormat`](#cosyteformat)[]
@@ -978,7 +1053,7 @@ The default, safe posture: no value ever reaches a secondary surface.
 
 ### VERSION
 
-> `const` **VERSION**: `string` = `"0.1.7"`
+> `const` **VERSION**: `string` = `"0.1.13"`
 
 The `@cosyte/cli` version. On the uniform `v0.0.x-until-first-alpha` ladder.
 
@@ -1224,6 +1299,48 @@ convertOutcome([{ code: "TRANSFORM_RESOURCE_INVALID", severity: "error", locatio
   .hasError; // => true
 convertOutcome([{ code: "TRANSFORM_ELEMENT_DROPPED", severity: "information", location: "PID.13" }])
   .hasError; // => false
+```
+
+***
+
+### createOutputSink()
+
+> **createOutputSink**(`stream`): [`OutputSink`](#outputsink)
+
+Wrap a writable stream (`process.stdout` in the bin) as an [OutputSink](#outputsink) that honours
+back-pressure: when `stream.write` says its buffer is full, the write hands back a promise that
+settles on `drain`, so the producer stops instead of queueing its whole output in memory.
+
+It also answers the delivery question a closed pipe raises. A consumer that closes the pipe makes
+a later write fail, which the stream reports asynchronously, so a run whose writes were all queued
+before that report would look delivered. Every chunk is therefore owed an acknowledgement, and
+[OutputSink.delivered](#delivered) is true only when each one came back clean.
+
+#### Parameters
+
+##### stream
+
+`WritableStream`
+
+The stream to write to.
+
+#### Returns
+
+[`OutputSink`](#outputsink)
+
+The sink.
+
+#### Example
+
+```ts
+import { PassThrough } from "node:stream";
+import { createOutputSink } from "@cosyte/cli";
+
+const out = new PassThrough();
+const sink = createOutputSink(out);
+await sink.write("{}\n");
+await sink.flushed();
+sink.delivered; // => true
 ```
 
 ***
@@ -1989,6 +2106,61 @@ The resolved format.
 import { isDeidCovered } from "@cosyte/cli";
 
 isDeidCovered("x12"); // => true
+```
+
+***
+
+### jsonChunks()
+
+> **jsonChunks**(`value`, `space?`, `size?`): `Generator`\<`string`\>
+
+Write `value` as JSON, a piece at a time: the pieces joined are exactly
+`JSON.stringify(value, null, space)`.
+
+Each piece is at least `size` characters (but the last) and rarely much more: one escaped slice of
+a long string, or one short scalar, past it. A piece is handed out as soon as it is full, so a
+consumer that writes each one before asking for the next never holds more than a piece of the
+text at once.
+
+#### Parameters
+
+##### value
+
+`unknown`
+
+The value to write. A value `JSON.stringify` would write as `undefined` writes
+  nothing.
+
+##### space?
+
+`number`
+
+The indentation, as `JSON.stringify` takes it: a number of spaces (at most 10), or
+  none for compact output.
+
+##### size?
+
+`number` = `JSON_CHUNK_CHARS`
+
+The piece size to aim for. Defaults to [JSON\_CHUNK\_CHARS](#json_chunk_chars).
+
+#### Returns
+
+`Generator`\<`string`\>
+
+The text's pieces, in order.
+
+#### Throws
+
+Where `JSON.stringify` throws: a cycle, or a `BigInt`.
+
+#### Example
+
+```ts
+import { jsonChunks } from "@cosyte/cli";
+
+[...jsonChunks({ resourceType: "Patient", active: true })].join("");
+// => '{"resourceType":"Patient","active":true}'
 ```
 
 ***

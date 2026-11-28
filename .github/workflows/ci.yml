@@ -154,7 +154,9 @@ jobs:
   # (`pnpm check:docs-content`, script-utils' `cosyte-docs-content`: the sidebar, each page's kind,
   # the one limitations page in Reference, page ids, held at the counts its ratchet records, and,
   # with cosyte-docs-content.config.json, no README or page sample that prints a value identifying
-  # a person). `documents` is a required context: the `ci-required-checks` ruleset in the banner
+  # a person), and the generated API reference in docs-content/api/ against what
+  # `cosyte-docs-reference` writes from the source (`pnpm check:docs-reference`, from
+  # @cosyte/process). `documents` is a required context: the `ci-required-checks` ruleset in the banner
   # above names it.
   documents:
     runs-on: ubuntu-latest
@@ -177,3 +179,5 @@ jobs:
         run: pnpm check:process
       - name: docs-content follows the docs-content standard, and no sample prints an identifying value
         run: pnpm check:docs-content
+      - name: The generated API reference in docs-content/api matches the source
+        run: pnpm check:docs-reference
