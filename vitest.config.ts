@@ -48,7 +48,30 @@ const DENO_EXCLUDES: readonly string[] = [
   "test/docs-content.test.ts",
 ];
 
-const runtimeExcludes = "Deno" in globalThis ? DENO_EXCLUDES : [];
+/**
+ * Test files left out on Windows, each with its reason. Each starts a tool as a process the way a
+ * POSIX shell would, and Windows starts `node_modules/.bin/*` shims and `pnpm` only through a shell
+ * (`.cmd` launchers). What they test runs on Linux and macOS in CI, and the library API and both
+ * bins' code paths run on Windows in every other file.
+ *
+ * - `test/pipe-close.test.ts`: it starts each bin through `node_modules/.bin/tsx` and closes its
+ *   stdout, to prove how the Node process exits.
+ * - `test/release-install-gate.test.ts`: it runs the release install gate, which packs with pnpm
+ *   and installs with npm, a step that runs on Linux in the release workflow.
+ * - `test/docs-content.test.ts`: it runs a bare `pnpm build`, and its shell samples run under bash.
+ * - `test/docs-standard.test.ts`: it starts `node_modules/.bin/cosyte-docs-content` directly.
+ */
+const WINDOWS_EXCLUDES: readonly string[] = [
+  "test/pipe-close.test.ts",
+  "test/release-install-gate.test.ts",
+  "test/docs-content.test.ts",
+  "test/docs-standard.test.ts",
+];
+
+const runtimeExcludes = [
+  ...(process.platform === "win32" ? WINDOWS_EXCLUDES : []),
+  ...("Deno" in globalThis ? DENO_EXCLUDES : []),
+];
 
 /**
  * Vitest config for @cosyte/cli from the shared @cosyte/vitest-config standard. Coverage counts every
