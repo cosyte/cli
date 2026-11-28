@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.14
+
+### Patch Changes
+
+- 074af55: `cosyte parse` now closes its input file when the output pipe closes early (a `head` that has seen enough). Before, the file handle was left open, and on Node 26 the garbage collector could turn it into an uncaught error, so the run sometimes exited `1` with a platform error on stderr instead of `74` with `CLI_OUTPUT_WRITE_FAILED`.
+- ebf84d9: `cosyte --help` now lists exit code `74` (the output stream closed before the output was delivered), so the help names all eight exit codes the CLI can return.
+
+  The `cosyte-mcp` tool descriptions now match what the tools return. The `parse` description names every format it parses (HL7 v2, FHIR R4, X12, ASTM, NCPDP, and HL7 v2 in an MLLP frame), where it named only HL7 v2 and FHIR R4. The `convert` description says a conversion with an error-severity issue comes back as a verdict (`ok: true`, `status: "verdict"`, exit `1`) that still carries the Bundle, where it said `ok=false`.
+
+- 2879a97: The source comments that ship in the source maps under `dist/` no longer cite internal planning records; they state the reason in their own words. Behavior is unchanged.
+- 78c3d08: The `@cosyte/cli/mcp` subpath now has types for a TypeScript project that resolves modules the node10 way (`moduleResolution: "node"`), through a `typesVersions` map; such a project found no types for it before. The tarball now also carries `TRADEMARKS.md`.
+
 ## 0.1.13
 
 ### Patch Changes

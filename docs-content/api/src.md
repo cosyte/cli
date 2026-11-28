@@ -1053,7 +1053,7 @@ The default, safe posture: no value ever reaches a secondary surface.
 
 ### VERSION
 
-> `const` **VERSION**: `string` = `"0.1.13"`
+> `const` **VERSION**: `string` = `"0.1.14"`
 
 The `@cosyte/cli` version. On the uniform `v0.0.x-until-first-alpha` ladder.
 
