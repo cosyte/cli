@@ -62,7 +62,13 @@ const ENTRY_POINTS: Readonly<Record<string, string>> = {
 const resolve = (specifier: string): string | undefined => ENTRY_POINTS[specifier];
 
 beforeAll(() => {
-  execFileSync("pnpm", ["build"], { cwd: root, stdio: "inherit" });
+  // Windows starts `pnpm` only through its `.cmd` launcher, so a shell runs it there. The command
+  // and its argument are fixed strings.
+  execFileSync("pnpm", ["build"], {
+    cwd: root,
+    stdio: "inherit",
+    shell: process.platform === "win32",
+  });
 }, 120_000);
 
 /** The hand-written pages: every `.md` file at the top of `docs-content/`, not the generated `api/`. */
