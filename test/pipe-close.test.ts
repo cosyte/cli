@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -58,7 +59,15 @@ import { EXIT } from "../src/core/exit-codes.js";
 const SLOW_MS = 60_000;
 
 const REPO_ROOT = process.cwd();
-const TSX_BIN = join(REPO_ROOT, "node_modules", ".bin", "tsx");
+/**
+ * The entry `tsx` declares in its own `package.json`, run with this Node. Starting
+ * `node_modules/.bin/tsx` instead needs a shell on Windows, where that name is a `.cmd` launcher.
+ */
+const TSX_MANIFEST = createRequire(import.meta.url).resolve("tsx/package.json");
+const TSX_CLI = join(
+  dirname(TSX_MANIFEST),
+  (JSON.parse(readFileSync(TSX_MANIFEST, "utf8")) as { bin: string }).bin,
+);
 const COSYTE = join(REPO_ROOT, "src", "bin", "cosyte.ts");
 const COSYTE_MCP = join(REPO_ROOT, "src", "bin", "cosyte-mcp.ts");
 
@@ -138,7 +147,7 @@ function spawnBin(argv: readonly string[], options: Options = {}): Promise<Spawn
   return new Promise<Spawned>((resolve) => {
     // Every stream is a pipe so this helper owns all three ends. Nothing reads the child's stdin
     // unless a case supplies bytes for it, and it is released once the process is gone.
-    const child = spawn(TSX_BIN, [...argv], {
+    const child = spawn(process.execPath, [TSX_CLI, ...argv], {
       cwd: REPO_ROOT,
       shell: false,
       stdio: ["pipe", "pipe", "pipe"],
