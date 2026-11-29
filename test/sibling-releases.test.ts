@@ -13,14 +13,14 @@ import { describe, expect, it } from "vitest";
  */
 const FLOORS: Readonly<Record<string, string>> = {
   "@cosyte/hl7": "0.1.10",
-  "@cosyte/terminology": "0.1.6",
-  "@cosyte/astm": "0.1.7",
+  "@cosyte/terminology": "0.2.0",
+  "@cosyte/astm": "0.2.0",
   "@cosyte/ccda": "0.1.6",
-  "@cosyte/dicom": "0.1.13",
+  "@cosyte/dicom": "0.2.0",
   "@cosyte/fhir": "0.1.11",
   "@cosyte/mllp": "0.1.9",
-  "@cosyte/ncpdp": "0.1.7",
-  "@cosyte/x12": "0.1.12",
+  "@cosyte/ncpdp": "0.2.0",
+  "@cosyte/x12": "0.2.0",
   "@cosyte/transform": "0.2.2",
   "@cosyte/deid": "0.2.4",
 };

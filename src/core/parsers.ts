@@ -581,7 +581,7 @@ export async function inspectFormat(
       return {
         format: "dicom",
         sopClassUid: ds.fileMeta?.mediaStorageSOPClassUID ?? null,
-        /* v8 ignore next -- parseDicom refuses an input with no File Meta Transfer Syntax UID (INVALID_FILE_META or NOT_DICOM_PART_10), so a parsed file always carries one */
+        /* v8 ignore next -- parseDicom refuses an input with no File Meta Transfer Syntax UID (DICOM_INVALID_FILE_META or DICOM_NOT_PART_10), so a parsed file always carries one */
         transferSyntaxUid: ds.fileMeta?.transferSyntaxUID ?? null,
         elementCount: ds.elements().length,
         warningCount,
@@ -674,7 +674,10 @@ export async function fmtFormat(format: CosyteFormat, bytes: Uint8Array): Promis
         () => import("@cosyte/astm"),
       );
       const msg = parseAstmRecords(decode(bytes));
-      return { output: serializeAstmRecords(msg), warningCount: msg.warnings.length };
+      return {
+        output: serializeAstmRecords(msg, { normalize: true }),
+        warningCount: msg.warnings.length,
+      };
     }
     case "ccda": {
       const { parseCcda, serializeCcda } = await loadOptional("ccda", () => import("@cosyte/ccda"));
@@ -688,10 +691,16 @@ export async function fmtFormat(format: CosyteFormat, bytes: Uint8Array): Promis
       );
       if (!isNcpdpScript(bytes)) {
         const tx = parseTelecom(Buffer.from(bytes));
-        return { output: serializeTelecom(tx), warningCount: tx.warnings.length };
+        return {
+          output: serializeTelecom(tx, { normalize: true }),
+          warningCount: tx.warnings.length,
+        };
       }
       const msg = parseScript(decode(bytes));
-      return { output: serializeScript(msg), warningCount: msg.warnings.length };
+      return {
+        output: serializeScript(msg, { normalize: true }),
+        warningCount: msg.warnings.length,
+      };
     }
     case "dicom":
     case "mllp":

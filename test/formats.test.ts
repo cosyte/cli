@@ -95,6 +95,15 @@ describe("astm: parse / inspect / fmt / validate", () => {
     expect(r.stdout.startsWith("H")).toBe(true);
   });
 
+  it("fmt writes the canonical delimiter set, not the one the input was read with", async () => {
+    // The same two records with `!` as the field delimiter: fmt is the normalizer, so it must write
+    // them back with `|`, exactly as the library's canonical form.
+    const input = enc.encode("H!\\^&\rL!1!N\r");
+    const r = await run(["fmt", "f.astm"], bytesDeps(input));
+    expect(r.exit).toBe(EXIT.OK);
+    expect(r.stdout).toBe("H|\\^&\rL|1|N\r\n");
+  });
+
   it("validate returns a verdict", async () => {
     const r = await run(["validate", "f.astm"], bytesDeps(ASTM));
     expect([EXIT.OK, EXIT.INVALID]).toContain(r.exit);
@@ -172,6 +181,18 @@ describe("ncpdp: parse / inspect / fmt / validate (SCRIPT)", () => {
     expect(r.stdout).toContain("Message");
   });
 
+  it("fmt writes one canonical form for inputs that differ only in markup", async () => {
+    // Whitespace inside a tag changes the text but not the message, so both format alike.
+    const spaced = enc.encode(
+      Buffer.from(NCPDP).toString("utf8").replace("<Gender>F</Gender>", "<Gender >F</Gender >"),
+    );
+    const a = await run(["fmt", "rx.xml"], bytesDeps(NCPDP));
+    const b = await run(["fmt", "rx.xml"], bytesDeps(spaced));
+    expect(a.exit).toBe(EXIT.OK);
+    expect(b.exit).toBe(EXIT.OK);
+    expect(b.stdout).toBe(a.stdout);
+  });
+
   it("validate returns a verdict", async () => {
     const r = await run(["validate", "rx.xml"], bytesDeps(NCPDP));
     expect([EXIT.OK, EXIT.INVALID]).toContain(r.exit);
@@ -230,6 +251,19 @@ describe("ncpdp: parse / inspect / fmt / validate (Telecom vD.0, a B1 billing cl
     const r = await run(["fmt", "b1.ncpdp"], bytesDeps(TELECOM));
     expect(r.exit).toBe(EXIT.OK);
     // The fixture is the library's own canonical emit, so fmt reproduces it plus the trailing newline.
+    expect(r.stdout).toBe(`${Buffer.from(TELECOM).toString("latin1")}\n`);
+  });
+
+  it("fmt normalizes a Telecom input that is not in canonical form", async () => {
+    // An empty field separator before the AM04 segment separator: the canonical emit drops it, so fmt
+    // must give back the fixture, not the input it read.
+    const loose = Buffer.from(
+      Buffer.from(TELECOM).toString("latin1").replace("\x1eAM04", "\x1c\x1eAM04"),
+      "latin1",
+    );
+    expect(loose.equals(Buffer.from(TELECOM))).toBe(false);
+    const r = await run(["fmt", "b1.ncpdp"], bytesDeps(loose));
+    expect(r.exit).toBe(EXIT.OK);
     expect(r.stdout).toBe(`${Buffer.from(TELECOM).toString("latin1")}\n`);
   });
 
