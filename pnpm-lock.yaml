@@ -45,7 +45,7 @@ importers:
         version: 0.1.17
       '@cosyte/synth':
         specifier: ^0.1.5
-        version: 0.1.5(@cosyte/astm@0.2.0)(@cosyte/ccda@0.2.0(fast-check@4.10.2))(@cosyte/deid@0.2.4(@cosyte/ccda@0.2.0(fast-check@4.10.2))(@cosyte/dicom@0.2.0(fast-check@4.10.2))(@cosyte/fhir@0.2.0(fast-check@4.10.2))(@cosyte/hl7@0.2.0(fast-check@4.10.2))(@cosyte/ncpdp@0.2.0(fast-check@4.10.2))(@cosyte/x12@0.2.0(fast-check@4.10.2)))(@cosyte/fhir@0.2.0(fast-check@4.10.2))(@cosyte/hl7@0.2.0(fast-check@4.10.2))(@cosyte/ncpdp@0.2.0(fast-check@4.10.2))(@cosyte/x12@0.2.0(fast-check@4.10.2))
+        version: 0.1.5(@cosyte/astm@0.2.0)(@cosyte/ccda@0.2.0(fast-check@4.10.2))(@cosyte/deid@0.2.20(@cosyte/ccda@0.2.0(fast-check@4.10.2))(@cosyte/dicom@0.2.0(fast-check@4.10.2))(@cosyte/fhir@0.2.0(fast-check@4.10.2))(@cosyte/hl7@0.2.0(fast-check@4.10.2))(@cosyte/ncpdp@0.2.0(fast-check@4.10.2))(@cosyte/x12@0.2.0(fast-check@4.10.2)))(@cosyte/fhir@0.2.0(fast-check@4.10.2))(@cosyte/hl7@0.2.0(fast-check@4.10.2))(@cosyte/ncpdp@0.2.0(fast-check@4.10.2))(@cosyte/x12@0.2.0(fast-check@4.10.2))
       '@cosyte/test-utils':
         specifier: ^0.1.4
         version: 0.1.4(fast-check@4.10.2)
@@ -93,8 +93,8 @@ importers:
         specifier: ^0.2.0
         version: 0.2.0(fast-check@4.10.2)
       '@cosyte/deid':
-        specifier: ^0.2.4
-        version: 0.2.4(@cosyte/ccda@0.2.0(fast-check@4.10.2))(@cosyte/dicom@0.2.0(fast-check@4.10.2))(@cosyte/fhir@0.2.0(fast-check@4.10.2))(@cosyte/hl7@0.2.0(fast-check@4.10.2))(@cosyte/ncpdp@0.2.0(fast-check@4.10.2))(@cosyte/x12@0.2.0(fast-check@4.10.2))
+        specifier: ^0.2.20
+        version: 0.2.20(@cosyte/ccda@0.2.0(fast-check@4.10.2))(@cosyte/dicom@0.2.0(fast-check@4.10.2))(@cosyte/fhir@0.2.0(fast-check@4.10.2))(@cosyte/hl7@0.2.0(fast-check@4.10.2))(@cosyte/ncpdp@0.2.0(fast-check@4.10.2))(@cosyte/x12@0.2.0(fast-check@4.10.2))
       '@cosyte/dicom':
         specifier: ^0.2.0
         version: 0.2.0(fast-check@4.10.2)
@@ -440,16 +440,16 @@ packages:
       fast-check:
         optional: true
 
-  '@cosyte/deid@0.2.4':
-    resolution: {integrity: sha512-wXmdk2E7dcMAPsfttVvrp25KBqhDdrxwexO0fe400u4h3bfcxmh4hmVCe72PmV6rocFSKg24O3F5VEK8eOdlJg==}
+  '@cosyte/deid@0.2.20':
+    resolution: {integrity: sha512-abIOEsIT4S5iTglrvBqD/DLa40lfBa/Hq9s5aGqHRfCr210aon+AGzUtUJ6gIkEL5UIf7HdaYciclgU+EeQPZA==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
-      '@cosyte/ccda': ^0.1.0
-      '@cosyte/dicom': ^0.1.0
-      '@cosyte/fhir': ^0.1.0
-      '@cosyte/hl7': ^0.1.0
-      '@cosyte/ncpdp': ^0.1.0
-      '@cosyte/x12': ^0.1.0
+      '@cosyte/ccda': ^0.1.6 || ^0.2.0
+      '@cosyte/dicom': ^0.1.11 || ^0.2.0
+      '@cosyte/fhir': ^0.1.8 || ^0.2.0
+      '@cosyte/hl7': ^0.1.8 || ^0.2.0
+      '@cosyte/ncpdp': ^0.1.6 || ^0.2.0
+      '@cosyte/x12': ^0.1.10 || ^0.2.0
     peerDependenciesMeta:
       '@cosyte/ccda':
         optional: true
@@ -3657,7 +3657,7 @@ snapshots:
       fast-check: 4.10.2
     optional: true
 
-  '@cosyte/deid@0.2.4(@cosyte/ccda@0.2.0(fast-check@4.10.2))(@cosyte/dicom@0.2.0(fast-check@4.10.2))(@cosyte/fhir@0.2.0(fast-check@4.10.2))(@cosyte/hl7@0.2.0(fast-check@4.10.2))(@cosyte/ncpdp@0.2.0(fast-check@4.10.2))(@cosyte/x12@0.2.0(fast-check@4.10.2))':
+  '@cosyte/deid@0.2.20(@cosyte/ccda@0.2.0(fast-check@4.10.2))(@cosyte/dicom@0.2.0(fast-check@4.10.2))(@cosyte/fhir@0.2.0(fast-check@4.10.2))(@cosyte/hl7@0.2.0(fast-check@4.10.2))(@cosyte/ncpdp@0.2.0(fast-check@4.10.2))(@cosyte/x12@0.2.0(fast-check@4.10.2))':
     optionalDependencies:
       '@cosyte/ccda': 0.2.0(fast-check@4.10.2)
       '@cosyte/dicom': 0.2.0(fast-check@4.10.2)
@@ -3739,11 +3739,11 @@ snapshots:
 
   '@cosyte/script-utils@0.1.17': {}
 
-  '@cosyte/synth@0.1.5(@cosyte/astm@0.2.0)(@cosyte/ccda@0.2.0(fast-check@4.10.2))(@cosyte/deid@0.2.4(@cosyte/ccda@0.2.0(fast-check@4.10.2))(@cosyte/dicom@0.2.0(fast-check@4.10.2))(@cosyte/fhir@0.2.0(fast-check@4.10.2))(@cosyte/hl7@0.2.0(fast-check@4.10.2))(@cosyte/ncpdp@0.2.0(fast-check@4.10.2))(@cosyte/x12@0.2.0(fast-check@4.10.2)))(@cosyte/fhir@0.2.0(fast-check@4.10.2))(@cosyte/hl7@0.2.0(fast-check@4.10.2))(@cosyte/ncpdp@0.2.0(fast-check@4.10.2))(@cosyte/x12@0.2.0(fast-check@4.10.2))':
+  '@cosyte/synth@0.1.5(@cosyte/astm@0.2.0)(@cosyte/ccda@0.2.0(fast-check@4.10.2))(@cosyte/deid@0.2.20(@cosyte/ccda@0.2.0(fast-check@4.10.2))(@cosyte/dicom@0.2.0(fast-check@4.10.2))(@cosyte/fhir@0.2.0(fast-check@4.10.2))(@cosyte/hl7@0.2.0(fast-check@4.10.2))(@cosyte/ncpdp@0.2.0(fast-check@4.10.2))(@cosyte/x12@0.2.0(fast-check@4.10.2)))(@cosyte/fhir@0.2.0(fast-check@4.10.2))(@cosyte/hl7@0.2.0(fast-check@4.10.2))(@cosyte/ncpdp@0.2.0(fast-check@4.10.2))(@cosyte/x12@0.2.0(fast-check@4.10.2))':
     optionalDependencies:
       '@cosyte/astm': 0.2.0
       '@cosyte/ccda': 0.2.0(fast-check@4.10.2)
-      '@cosyte/deid': 0.2.4(@cosyte/ccda@0.2.0(fast-check@4.10.2))(@cosyte/dicom@0.2.0(fast-check@4.10.2))(@cosyte/fhir@0.2.0(fast-check@4.10.2))(@cosyte/hl7@0.2.0(fast-check@4.10.2))(@cosyte/ncpdp@0.2.0(fast-check@4.10.2))(@cosyte/x12@0.2.0(fast-check@4.10.2))
+      '@cosyte/deid': 0.2.20(@cosyte/ccda@0.2.0(fast-check@4.10.2))(@cosyte/dicom@0.2.0(fast-check@4.10.2))(@cosyte/fhir@0.2.0(fast-check@4.10.2))(@cosyte/hl7@0.2.0(fast-check@4.10.2))(@cosyte/ncpdp@0.2.0(fast-check@4.10.2))(@cosyte/x12@0.2.0(fast-check@4.10.2))
       '@cosyte/fhir': 0.2.0(fast-check@4.10.2)
       '@cosyte/hl7': 0.2.0(fast-check@4.10.2)
       '@cosyte/ncpdp': 0.2.0(fast-check@4.10.2)

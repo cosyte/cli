@@ -25,7 +25,7 @@ const FLOORS: Readonly<Record<string, string>> = {
   "@cosyte/ncpdp": "0.2.0",
   "@cosyte/x12": "0.2.0",
   "@cosyte/transform": "0.3.0",
-  "@cosyte/deid": "0.2.4",
+  "@cosyte/deid": "0.2.20",
 };
 
 interface Manifest {

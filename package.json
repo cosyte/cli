@@ -171,7 +171,7 @@
   "optionalDependencies": {
     "@cosyte/astm": "^0.2.0",
     "@cosyte/ccda": "^0.2.0",
-    "@cosyte/deid": "^0.2.4",
+    "@cosyte/deid": "^0.2.20",
     "@cosyte/dicom": "^0.2.0",
     "@cosyte/fhir": "^0.2.0",
     "@cosyte/mllp": "^0.1.17",
