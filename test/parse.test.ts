@@ -54,7 +54,7 @@ describe("parse: command contract", () => {
     const { parseResource, serializeResource } = await import("@cosyte/fhir");
     const r = await parseCommand(["p.json"], deps(FHIR));
     const env = JSON.parse(r.stdout) as { model: unknown };
-    const { resource } = parseResource(new TextDecoder().decode(FHIR));
+    const resource = parseResource(new TextDecoder().decode(FHIR));
     expect(env.model).toStrictEqual(JSON.parse(serializeResource(resource)));
   });
 
@@ -152,16 +152,21 @@ describe("parse: fail-safe exit-code contract", () => {
 });
 
 describe("parse: pass-through of the wrapped library's warnings", () => {
-  it("surfaces FHIR issues as value-free envelope warnings (code + severity + expression)", async () => {
-    // A high-precision decimal raises a read-time DECIMAL_PRECISION_AT_RISK issue (value-free).
+  it("surfaces FHIR warnings as value-free envelope warnings (code + position)", async () => {
+    // A high-precision decimal raises a read-time FHIR_DECIMAL_PRECISION_AT_RISK (value-free). The
+    // warning has the shape every other format's has: a code and a position, with no severity.
     const withIssue = new TextEncoder().encode(
       '{"resourceType":"Observation","valueDecimal":1.00000000000000000001}',
     );
     const r = await parseCommand(["p.json", "--format", "fhir"], deps(withIssue));
     expect(r.exit).toBe(EXIT.OK);
-    const env = JSON.parse(r.stdout) as { warnings: { code: string; expression?: string }[] };
-    expect(env.warnings.length).toBeGreaterThan(0);
-    for (const w of env.warnings) expect(typeof w.code).toBe("string");
+    const env = JSON.parse(r.stdout) as { warnings: unknown[] };
+    expect(env.warnings).toStrictEqual([
+      {
+        code: "FHIR_DECIMAL_PRECISION_AT_RISK",
+        position: { expression: "Observation.valueDecimal" },
+      },
+    ]);
   });
 
   it("surfaces HL7 warnings (e.g. MLLP framing stripped) as value-free envelope warnings", async () => {
@@ -190,7 +195,7 @@ describe("parse: value-free warning note", () => {
 
 describe("extractStableCode: only bare uppercase code tokens pass, never input bytes", () => {
   it("returns a stable code token from an error-shaped value", () => {
-    expect(extractStableCode({ code: "MALFORMED_JSON" })).toBe("MALFORMED_JSON");
+    expect(extractStableCode({ code: "FHIR_MALFORMED_JSON" })).toBe("FHIR_MALFORMED_JSON");
     expect(extractStableCode({ code: "MISSING_MSH_1" })).toBe("MISSING_MSH_1");
   });
 

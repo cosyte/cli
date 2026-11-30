@@ -46,7 +46,7 @@ const deps = {
 const result = await run(["validate", "patient.json"], deps);
 result.exit === EXIT.INVALID; // => true
 result.stdout; // => ""
-result.stderr.split("\n")[0]; // => "cosyte: validate: error CODE_INVALID at Patient.gender"
+result.stderr.split("\n")[0]; // => "cosyte: validate: error FHIR_CODE_INVALID at Patient.gender"
 ```
 
 To read real files, pass `readFileBytes` as `readFile`: it applies the same size limit as the

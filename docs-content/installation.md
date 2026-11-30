@@ -42,7 +42,7 @@ npm install --save-dev --save-exact @cosyte/cli
 npx cosyte --version
 ```
 
-Below 1.0 a break can ship in a patch release, so a caret range such as `^0.1.0` does not protect
+Below 1.0 a break can ship in a patch release, so a caret range such as `^0.2.0` does not protect
 you. `--save-exact` writes the exact version into `package.json`; raise it yourself after reading
 the changelog.
 

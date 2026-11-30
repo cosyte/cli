@@ -30,7 +30,7 @@ describe("fmt: canonical re-serialization via the wrapped serializer", () => {
     const { parseResource, serializeResource } = await import("@cosyte/fhir");
     const r = await fmtCommand(["p.json"], deps(FHIR));
     expect(r.exit).toBe(EXIT.OK);
-    const { resource } = parseResource(new TextDecoder().decode(FHIR));
+    const resource = parseResource(new TextDecoder().decode(FHIR));
     expect(r.stdout).toBe(`${serializeResource(resource)}\n`);
   });
 
@@ -38,8 +38,8 @@ describe("fmt: canonical re-serialization via the wrapped serializer", () => {
     const { parseResource, serializeResource } = await import("@cosyte/fhir");
     const messy = new TextEncoder().encode('{  "resourceType" : "Patient" , "id":"x"  }');
     const r = await fmtCommand(["p.json", "--format", "fhir"], deps(messy));
-    const reparsed = parseResource(r.stdout.trimEnd()).resource;
-    const original = parseResource(new TextDecoder().decode(messy)).resource;
+    const reparsed = parseResource(r.stdout.trimEnd());
+    const original = parseResource(new TextDecoder().decode(messy));
     expect(serializeResource(reparsed)).toBe(serializeResource(original));
   });
 

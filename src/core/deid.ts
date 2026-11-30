@@ -349,7 +349,7 @@ export async function loadDeidDelegate(
             adapterUnavailable("fhir"),
             () => import("@cosyte/deid/fhir"),
           );
-          const resource = parseOrFail("fhir", () => parseResource(decode(bytes)).resource);
+          const resource = parseOrFail("fhir", () => parseResource(decode(bytes)));
           return deidentifyOrFail(() => {
             const { document, manifest } = deidentifyFhir(resource, { context });
             return { output: serializeResource(document), manifest: toRecords(manifest) };

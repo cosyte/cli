@@ -412,15 +412,13 @@ export async function parseFormat(format: CosyteFormat, bytes: Uint8Array): Prom
     }
     case "fhir": {
       const { parseResource, serializeResource } = await loadFhir();
-      const text = decode(bytes);
-      const { resource, issues } = parseResource(text);
+      const resource = parseResource(decode(bytes));
       const model: unknown = JSON.parse(serializeResource(resource));
       return {
         model,
-        warnings: issues.map((i) => ({
-          code: i.code,
-          severity: i.severity,
-          expression: i.expression,
+        warnings: resource.warnings.map((w) => ({
+          code: w.code,
+          position: { expression: w.position.expression },
         })),
       };
     }
@@ -502,7 +500,7 @@ export async function inspectFormat(
     }
     case "fhir": {
       const { parseResource, resourceType, readBundle } = await loadFhir();
-      const { resource, issues } = parseResource(decode(bytes));
+      const resource = parseResource(decode(bytes));
       const rt = resourceType(resource) ?? null;
       if (rt === "Bundle") {
         const bundle = readBundle(resource);
@@ -517,10 +515,10 @@ export async function inspectFormat(
           bundleType: bundle.type ?? null,
           entryCount: bundle.entries.length,
           entryResourceTypes,
-          issueCount: issues.length,
+          issueCount: resource.warnings.length,
         };
       }
-      return { format: "fhir", resourceType: rt, issueCount: issues.length };
+      return { format: "fhir", resourceType: rt, issueCount: resource.warnings.length };
     }
     case "x12": {
       const { parseX12 } = await loadOptional("x12", () => import("@cosyte/x12"));
@@ -660,8 +658,8 @@ export async function fmtFormat(format: CosyteFormat, bytes: Uint8Array): Promis
     }
     case "fhir": {
       const { parseResource, serializeResource } = await loadFhir();
-      const { resource, issues } = parseResource(decode(bytes));
-      return { output: serializeResource(resource), warningCount: issues.length };
+      const resource = parseResource(decode(bytes));
+      return { output: serializeResource(resource), warningCount: resource.warnings.length };
     }
     case "x12": {
       const { parseX12, serializeX12 } = await loadOptional("x12", () => import("@cosyte/x12"));
@@ -733,10 +731,11 @@ export async function validateFormat(format: CosyteFormat, bytes: Uint8Array): P
   switch (format) {
     case "fhir": {
       const { parseResource, validateResource } = await loadFhir();
-      const { resource, issues } = parseResource(decode(bytes));
+      const resource = parseResource(decode(bytes));
       const validation = validateResource(resource);
+      // A parse warning carries no severity: like every other format's, it is a `warning`.
       const findings: Finding[] = [
-        ...issues.map((i) => finding(i.code, i.severity, i.expression)),
+        ...resource.warnings.map((w) => finding(w.code, "warning", w.position.expression)),
         ...validation.issues.map((i) => finding(i.code, i.severity, i.expression, i.constraint)),
       ];
       return { findings, valid: !anyError(findings) };

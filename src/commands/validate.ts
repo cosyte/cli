@@ -9,9 +9,10 @@
  * Findings are **value-free**: a stable code, a severity, and a positional locator (a FHIRPath, or an
  * HL7 segment/field index), never a field value. By default they render on **stderr**; `--json`
  * emits the same value-free verdict + findings as machine JSON on stdout. The CLI invents **no**
- * verdict of its own: FHIR validity is `@cosyte/fhir`'s `validateResource().valid` (plus any
- * error-severity read issue); HL7 validity is "parseable": its parser is Postel's-Law lenient and its
- * warnings are, by the library's design, non-fatal deviations (surfaced, never failing).
+ * verdict of its own: FHIR validity is `@cosyte/fhir`'s `validateResource().valid`, and the read's own
+ * warnings are reported as `warning` findings that never fail it; HL7 validity is "parseable": its
+ * parser is Postel's-Law lenient and its warnings are, by the library's design, non-fatal deviations
+ * (surfaced, never failing).
  *
  * @packageDocumentation
  */

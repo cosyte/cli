@@ -70,7 +70,7 @@ A `validate` call on a Patient whose `gender` is not in its value set:
   "data": {
     "format": "fhir",
     "valid": false,
-    "findings": [{ "code": "CODE_INVALID", "severity": "error", "location": "Patient.gender" }]
+    "findings": [{ "code": "FHIR_CODE_INVALID", "severity": "error", "location": "Patient.gender" }]
   }
 }
 ```
