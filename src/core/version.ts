@@ -23,4 +23,4 @@
  * console.log(`cosyte ${VERSION}`);
  * ```
  */
-export const VERSION: string = "0.1.15";
+export const VERSION: string = "0.2.0";
