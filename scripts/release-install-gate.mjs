@@ -43,6 +43,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
+import { toolCommand } from "@cosyte/script-utils/attw";
 
 /** The manifest fields a consumer's own install resolves. A local path in one of these is fatal. */
 const CONSUMER_FIELDS = ["dependencies", "optionalDependencies", "peerDependencies"];
@@ -376,10 +377,14 @@ async function gate(opts) {
     const packDir = mkdtempSync(join(tmpdir(), "release-install-gate-pack-"));
     created.push(packDir);
     log(`packing ${packageDir}`);
-    const packed = spawnSync("pnpm", ["pack", "--pack-destination", packDir], {
+    // npm and pnpm are `.cmd` files on Windows, which Node starts only through `cmd.exe`.
+    // `toolCommand` returns the name and arguments unchanged elsewhere, with no shell, and on Windows
+    // one quoted command line for `cmd.exe`.
+    const pnpmPack = toolCommand("pnpm", ["pack", "--pack-destination", packDir]);
+    const packed = spawnSync(pnpmPack.file, pnpmPack.args, {
       cwd: packageDir,
       encoding: "utf8",
-      shell: false,
+      shell: pnpmPack.shell,
       timeout: opts.packTimeoutMs,
     });
     const packOutput = `${packed.stdout ?? ""}${packed.stderr ?? ""}`;
@@ -412,10 +417,11 @@ async function gate(opts) {
     // uses, because the question it answers is the consumer's, not this repo's.
     log(`installing ${tarballs[0]} into ${consumerDir}`);
     const startedAt = Date.now();
-    const installed = spawnSync("npm", ["install", tarball, "--no-audit", "--no-fund"], {
+    const npmInstall = toolCommand("npm", ["install", tarball, "--no-audit", "--no-fund"]);
+    const installed = spawnSync(npmInstall.file, npmInstall.args, {
       cwd: consumerDir,
       encoding: "utf8",
-      shell: false,
+      shell: npmInstall.shell,
       timeout: opts.installTimeoutMs,
     });
     const installOutput = `${installed.stdout ?? ""}${installed.stderr ?? ""}`;
@@ -510,9 +516,13 @@ async function gate(opts) {
       // The `.bin` link is the path a consumer's shell invokes, so it is preferred. Falling back to
       // the target file under `node` is not a way past a packaging defect: the target's presence was
       // established above, and this only decides which of two real paths to the same file is used.
-      const launcher = existsSync(link)
-        ? { command: link, args: [] }
-        : { command: process.execPath, args: [entry.targetPath] };
+      // On Windows the target always runs under `node`: the extensionless `.bin` entry there is a
+      // POSIX shell script Windows cannot start, and the `.cmd` beside it runs through `cmd.exe`,
+      // whose `node` child would outlive the kill that ends a still-running server's window.
+      const launcher =
+        process.platform !== "win32" && existsSync(link)
+          ? { command: link, args: [] }
+          : { command: process.execPath, args: [entry.targetPath] };
       log(`running bin "${entry.name}"`);
       const outcome = await runBin(
         entry.name,

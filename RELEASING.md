@@ -180,7 +180,7 @@ npm error could not determine executable to run
 this package ships `cosyte` and `cosyte-mcp`. `npx --package @cosyte/cli cosyte --help` works and is
 what the docs tell people to run. **A `cli` bin alias would fix the short form and is deliberately not
 added**, because `npm install -g` would then put a command named `cli` on every user's `PATH`. If that
-trade is ever revisited, it is a founder call, not a packaging tidy-up.
+trade is ever revisited, it is a decision about the commands every user gets, not a packaging tidy-up.
 
 ## The pipeline
 

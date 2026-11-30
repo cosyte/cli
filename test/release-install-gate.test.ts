@@ -100,6 +100,20 @@ interface GateRun {
   stderr: string;
 }
 
+/**
+ * This process's environment with `overrides` applied. A variable already set under another case
+ * (`NPM_CONFIG_REGISTRY` for `npm_config_registry`) is dropped first: Windows names variables without
+ * regard to case, so a child there could see the inherited value in place of the override, and npm
+ * reads its `npm_config_*` variables without regard to case on every platform.
+ */
+function childEnv(overrides: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const names = new Set(Object.keys(overrides).map((k) => k.toLowerCase()));
+  const base = Object.fromEntries(
+    Object.entries(process.env).filter(([k]) => !names.has(k.toLowerCase())),
+  );
+  return { ...base, ...overrides };
+}
+
 /** Run the gate as the release path runs it: a real process, reading only its report and status. */
 function runGate(args: string[], env: NodeJS.ProcessEnv = {}): GateRun {
   const r = spawnSync(process.execPath, [GATE, "--json", ...args], {
@@ -107,7 +121,7 @@ function runGate(args: string[], env: NodeJS.ProcessEnv = {}): GateRun {
     encoding: "utf8",
     shell: false,
     timeout: 180_000,
-    env: { ...process.env, ...env },
+    env: childEnv(env),
   });
   const stdout = r.stdout ?? "";
   let report: GateReport;
