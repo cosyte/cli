@@ -246,6 +246,18 @@ describe("mllp: a frame restarted part way through", () => {
   const HL7 = "MSH|^~\\&|A|B|C|D|20240101||ADT^A01|1|P|2.5\rPID|1\r";
   const RESTARTED = new Uint8Array([0x0b, 0x41, 0x0b, ...enc.encode(HL7), 0x1c, 0x0d]);
 
+  it("inspect still counts a framing warning the reader raises: an empty frame", async () => {
+    // VT, FS, CR with nothing between: the reader delivers an empty payload with one
+    // MLLP_EMPTY_PAYLOAD warning, then reads the frame after it.
+    const withEmpty = new Uint8Array([0x0b, 0x1c, 0x0d, 0x0b, ...enc.encode(HL7), 0x1c, 0x0d]);
+    const { exit, body } = await json<{ frameCount: number; warningCount: number }>(
+      ["inspect", "s.mllp"],
+      withEmpty,
+    );
+    expect(exit).toBe(EXIT.OK);
+    expect(body).toMatchObject({ frameCount: 2, warningCount: 1 });
+  });
+
   for (const command of ["inspect", "parse"]) {
     it(`${command} refuses the stream as a data error that names the framing code`, async () => {
       const r = await run([command, "s.mllp"], deps(RESTARTED));
