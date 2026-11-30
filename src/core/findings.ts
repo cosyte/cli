@@ -14,7 +14,10 @@
 export interface Finding {
   /** The stable diagnostic/warning code (the wrapped library's or the CLI's). */
   readonly code: string;
-  /** The R4-style severity (`fatal` | `error` | `warning` | `information`), or `warning` for HL7. */
+  /**
+   * The R4-style severity (`fatal` | `error` | `warning` | `information`) of a FHIR validation or a
+   * conversion finding, or `warning` for a parse warning, which carries no severity of its own.
+   */
   readonly severity: string;
   /** A value-free positional locator: a FHIRPath expression, or an HL7 segment/field index path. */
   readonly location: string;

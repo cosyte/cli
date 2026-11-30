@@ -24,6 +24,7 @@ A change to `docs-content/`, tests, CI, or scripts gets none, and never an empty
 (`changeset add --empty`): only a changeset starts a release, and one that bumps nothing sends a
 release through approval that publishes nothing.
 
-While the version is below 1.0, every release is a **patch**, including a breaking change (a renamed or removed command,
-flag, output field, exit code or diagnostic code) and new capability. Call a break out in the
-changeset: say what changed and what a caller must do.
+While the version is below 1.0, a release is a **patch** unless a minor has been approved for that
+release by name, and a breaking change (a renamed or removed command, flag, output field, exit code
+or diagnostic code) can ship in either. Call a break out in the changeset: say what changed and
+what a caller must do.

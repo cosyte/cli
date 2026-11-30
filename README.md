@@ -34,8 +34,8 @@ diagnostic** posture.
 
 ## Status
 
-The 0.1 line. While the package is below 1.0, a breaking change can ship in a patch
-version and is called out in the changelog. The `cosyte` command wraps **all eight
+The 0.2 line. While the package is below 1.0, a breaking change can ship in a patch or a
+minor version and is called out in the changelog. The `cosyte` command wraps **all eight
 Cosyte formats** (**HL7 v2**, **FHIR R4**, **X12**, **ASTM**, **NCPDP SCRIPT and Telecom**, **C-CDA**, **DICOM**,
 and **MLLP**) plus the `@cosyte/transform` and `@cosyte/terminology` higher-layer libraries, with
 conservative content-format autodetection and a documented exit-code contract:
@@ -78,9 +78,9 @@ npm install -g @cosyte/cli          # put `cosyte` on your PATH
 Requires Node.js 22 or later, tested on 22, 24, and 26.
 
 Versions `0.0.1` and `0.0.2` are on npm but cannot be installed, because of a packaging defect in
-those releases. Install the 0.1 line.
+those releases. Install the 0.2 line.
 
-Below 1.0 a break can ship in a patch release, so a caret range such as `^0.1.0` does not protect a
+Below 1.0 a break can ship in a patch release, so a caret range such as `^0.2.0` does not protect a
 consumer. Pin the exact version:
 
 ```bash no-run it installs the package from npm

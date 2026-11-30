@@ -10,18 +10,21 @@ import { describe, expect, it } from "vitest";
  * a character at a time, and parsing a FHIR Binary held 33 to 40 times the input in memory. Before
  * 0.2.0, `@cosyte/transform` dropped six valued PID fields (race, primary language, SSN, ethnic
  * group, death date and time, death indicator) with no issue, so `convert` could not report them.
+ * The 0.2 lines of `@cosyte/hl7`, `@cosyte/fhir` and `@cosyte/ccda` move together with
+ * `@cosyte/transform` 0.3, whose peer range admits only those lines, and with the `@cosyte/deid`,
+ * `@cosyte/mllp` and `@cosyte/synth` releases that accept them, so an install holds one copy of each.
  */
 const FLOORS: Readonly<Record<string, string>> = {
-  "@cosyte/hl7": "0.1.10",
+  "@cosyte/hl7": "0.2.0",
   "@cosyte/terminology": "0.2.0",
   "@cosyte/astm": "0.2.0",
-  "@cosyte/ccda": "0.1.6",
+  "@cosyte/ccda": "0.2.0",
   "@cosyte/dicom": "0.2.0",
-  "@cosyte/fhir": "0.1.11",
-  "@cosyte/mllp": "0.1.9",
+  "@cosyte/fhir": "0.2.0",
+  "@cosyte/mllp": "0.1.17",
   "@cosyte/ncpdp": "0.2.0",
   "@cosyte/x12": "0.2.0",
-  "@cosyte/transform": "0.2.2",
+  "@cosyte/transform": "0.3.0",
   "@cosyte/deid": "0.2.4",
 };
 

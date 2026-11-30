@@ -85,8 +85,8 @@ pnpm check:no-internal-refs
 - A floor in `quality-floor.json` only rises. Raise it with `pnpm quality:raise` after a full
   mutation run (`pnpm mutate:full`), in a pull request of its own.
 - A change to anything in the npm tarball (`src/`, `README.md`, or a `package.json` field npm
-  shows) adds a changeset (`pnpm changeset`), always a patch. A change to `docs-content/`, tests,
-  CI, or scripts adds none.
+  shows) adds a changeset (`pnpm changeset`), a patch unless a minor has been approved for that
+  release by name. A change to `docs-content/`, tests, CI, or scripts adds none.
 
 ## Contributing
 

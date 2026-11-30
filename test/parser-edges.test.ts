@@ -232,7 +232,7 @@ describe("fhir: an invariant failure names its constraint in the location", () =
     expect(exit).toBe(EXIT.INVALID);
     expect(body.valid).toBe(false);
     expect(body.findings).toContainEqual({
-      code: "INVARIANT_VIOLATED",
+      code: "FHIR_INVARIANT_VIOLATED",
       severity: "error",
       location: "Patient.contact[0] (pat-1)",
     });
@@ -240,30 +240,22 @@ describe("fhir: an invariant failure names its constraint in the location", () =
 });
 
 describe("mllp: a frame restarted part way through", () => {
-  // VT, one payload byte, then a second VT before any FS: the reader warns, discards the partial
-  // payload, and reads the frame that the second VT opens.
+  // VT, one payload byte, then a second VT before any FS: a VT inside a frame. The reader refuses
+  // the whole frame with MLLP_PAYLOAD_CONTAINS_VT, so neither the fragment nor the message after it
+  // is read, and the command names the code and nothing from the input.
   const HL7 = "MSH|^~\\&|A|B|C|D|20240101||ADT^A01|1|P|2.5\rPID|1\r";
   const RESTARTED = new Uint8Array([0x0b, 0x41, 0x0b, ...enc.encode(HL7), 0x1c, 0x0d]);
 
-  it("inspect counts one frame and one framing warning", async () => {
-    const { exit, body } = await json<{ frameCount: number; warningCount: number }>(
-      ["inspect", "s.mllp"],
-      RESTARTED,
-    );
-    expect(exit).toBe(EXIT.OK);
-    expect(body).toMatchObject({ frameCount: 1, warningCount: 1 });
-  });
-
-  it("parse emits the one complete message, not the discarded fragment", async () => {
-    const r = await run(["parse", "s.mllp"], deps(RESTARTED));
-    expect(r.exit).toBe(EXIT.OK);
-    const lines = r.stdout.trim().split("\n");
-    expect(lines).toHaveLength(1);
-    expect(JSON.parse(lines[0] ?? "") as { record: number; format: string }).toMatchObject({
-      record: 0,
-      format: "hl7",
+  for (const command of ["inspect", "parse"]) {
+    it(`${command} refuses the stream as a data error that names the framing code`, async () => {
+      const r = await run([command, "s.mllp"], deps(RESTARTED));
+      expect(r.exit).toBe(EXIT.DATAERR);
+      expect(r.stdout).toBe("");
+      expect(r.stderr).toBe(
+        "cosyte: CLI_PARSE_FAILED: the mllp parser rejected the input (MLLP_PAYLOAD_CONTAINS_VT)\n",
+      );
     });
-  });
+  }
 });
 
 describe("loadOptional: only a module-not-found failure means unavailable", () => {

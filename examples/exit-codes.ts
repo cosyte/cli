@@ -33,7 +33,7 @@ for (const [name, run] of Object.entries(results)) {
 
 assert.equal(valid.status, 0);
 assert.equal(invalid.status, 1);
-assert.match(invalid.stderr, /CODE_INVALID at Patient\.gender/);
+assert.match(invalid.stderr, /FHIR_CODE_INVALID at Patient\.gender/);
 assert.equal(usage.status, 2);
 assert.equal(unparseable.status, 65);
 assert.match(unparseable.stderr, /CLI_FORMAT_UNDETECTED/);

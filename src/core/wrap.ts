@@ -22,7 +22,7 @@ import type { RunResult } from "./result.js";
 
 /**
  * Pull a `code` off a thrown value **only** when it is a PHI-free constant token
- * (`^[A-Z][A-Z0-9_]*$`: a letter-led UPPER_SNAKE code like `MALFORMED_JSON`), e.g. a wrapped
+ * (`^[A-Z][A-Z0-9_]*$`: a letter-led UPPER_SNAKE code like `FHIR_MALFORMED_JSON`), e.g. a wrapped
  * parser's stable fatal code. Anything else (no `code`, a non-string, a non-token, or a **pure-digit**
  * value that could be a raw identifier) yields `null`, so a parser exception that embedded input bytes
  * in a `code`-shaped field can never reach a diagnostic.
@@ -33,7 +33,7 @@ import type { RunResult } from "./result.js";
  * ```ts
  * import { extractStableCode } from "@cosyte/cli";
  *
- * extractStableCode({ code: "MALFORMED_JSON" }); // => "MALFORMED_JSON"
+ * extractStableCode({ code: "FHIR_MALFORMED_JSON" }); // => "FHIR_MALFORMED_JSON"
  * extractStableCode(new Error("boom")); // => null
  * ```
  */
@@ -62,7 +62,7 @@ export function extractStableCode(e: unknown): string | null {
  * import { parseFailureResult, VALUE_FREE } from "@cosyte/cli";
  *
  * const bytes = new TextEncoder().encode("not hl7");
- * parseFailureResult("hl7", bytes, VALUE_FREE, { code: "MISSING_MSH" }).exit; // => 65
+ * parseFailureResult("hl7", bytes, VALUE_FREE, { code: "HL7_NO_MSH_SEGMENT" }).exit; // => 65
  * ```
  */
 export function parseFailureResult(

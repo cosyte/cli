@@ -101,7 +101,7 @@ cosyte validate messages/result.json; echo "exit $?"
 ```
 
 ```text
-cosyte: validate: error CODE_INVALID at Observation.status
+cosyte: validate: error FHIR_CODE_INVALID at Observation.status
 cosyte: validate: fhir is INVALID (1 error(s), 0 other finding(s))
 exit 1
 ```

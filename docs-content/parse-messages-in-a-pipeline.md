@@ -65,7 +65,7 @@ cosyte parse --format fhir message.hl7; echo "exit $?"
 ```
 
 ```text
-cosyte: CLI_PARSE_FAILED: the fhir parser rejected the input (MALFORMED_JSON)
+cosyte: CLI_PARSE_FAILED: the fhir parser rejected the input (FHIR_MALFORMED_JSON)
 exit 65
 ```
 
@@ -96,7 +96,7 @@ echo "exit ${PIPESTATUS[0]}"
 
 ```text
 {"record":0,"error":null,"resourceType":"Patient"}
-{"record":1,"error":"MALFORMED_JSON","resourceType":null}
+{"record":1,"error":"FHIR_MALFORMED_JSON","resourceType":null}
 {"record":2,"error":null,"resourceType":"Observation"}
 exit 65
 ```

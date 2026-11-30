@@ -69,15 +69,20 @@ describe("validate: verdict in the exit code", () => {
     expect(invalid.stderr).toBe("");
   });
 
-  it("a value-free read-time issue is surfaced as a finding but does not fail a clean resource", async () => {
-    // A high-precision decimal raises a read-time DECIMAL_PRECISION_AT_RISK (warning, value-free).
+  it("a value-free read-time warning is surfaced as a finding of severity warning", async () => {
+    // A high-precision decimal raises a read-time FHIR_DECIMAL_PRECISION_AT_RISK (value-free). A
+    // parse warning carries no severity of its own, so the finding is a `warning`, never a failure.
     const withIssue = new TextEncoder().encode(
       '{"resourceType":"Observation","valueDecimal":1.00000000000000000001}',
     );
     const r = await validateCommand(["o.json", "--format", "fhir", "--json"], deps(withIssue));
     const body = JSON.parse(r.stdout) as { findings: { code: string; severity: string }[] };
     expect(body.findings.length).toBeGreaterThan(0);
-    expect(body.findings.some((f) => f.code === "DECIMAL_PRECISION_AT_RISK")).toBe(true);
+    expect(body.findings).toContainEqual({
+      code: "FHIR_DECIMAL_PRECISION_AT_RISK",
+      severity: "warning",
+      location: "Observation.valueDecimal",
+    });
   });
 
   it("HL7 warnings are surfaced as findings but do not fail the verdict (parseable ⇒ valid)", async () => {
@@ -93,7 +98,7 @@ describe("validate: the verdict matches the library, never invented", () => {
   it("`validate`'s exit 0/1 equals @cosyte/fhir validateResource().valid", async () => {
     const { parseResource, validateResource } = await import("@cosyte/fhir");
     for (const bytes of [FHIR, INVALID_FHIR]) {
-      const { resource } = parseResource(new TextDecoder().decode(bytes));
+      const resource = parseResource(new TextDecoder().decode(bytes));
       const libValid = validateResource(resource).valid;
       const r = await validateCommand(["p.json", "--format", "fhir"], deps(bytes));
       expect(r.exit === EXIT.OK).toBe(libValid);

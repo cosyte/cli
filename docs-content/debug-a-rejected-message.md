@@ -17,13 +17,13 @@ cosyte parse broken.json; echo "exit $?"
 ```
 
 ```text
-cosyte: CLI_PARSE_FAILED: the fhir parser rejected the input (MALFORMED_JSON)
+cosyte: CLI_PARSE_FAILED: the fhir parser rejected the input (FHIR_MALFORMED_JSON)
 exit 65
 ```
 
 ## 1. Read the code
 
-The code in parentheses is the parser library's own, here `@cosyte/fhir`'s `MALFORMED_JSON`. The
+The code in parentheses is the parser library's own, here `@cosyte/fhir`'s `FHIR_MALFORMED_JSON`. The
 library's documentation on [docs.cosyte.com](https://docs.cosyte.com) lists its codes and what each
 means. The diagnostic carries no value from the message, so it is safe to paste into an issue.
 
