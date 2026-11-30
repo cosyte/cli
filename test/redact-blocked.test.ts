@@ -216,6 +216,15 @@ describe("the two failure boundaries: a rejected input and a fatal the library r
     expect(err.message).not.toContain("ZZSENTINELLAST"); // the library's message is discarded
   });
 
+  it("the delegate's FHIR branch names the fhir parser and its prefixed code, and no input", async () => {
+    const delegate = await loadDeidDelegate();
+    const bad = new TextEncoder().encode("{ not json ZZSENTINELFIRST");
+    const err = (await delegate.redact("fhir", bad).catch((e: unknown) => e)) as CliError;
+    expect(err).toBeInstanceOf(CliError);
+    expect(err.code).toBe("CLI_PARSE_FAILED");
+    expect(err.message).toBe("the fhir parser rejected the input (FHIR_MALFORMED_JSON)");
+  });
+
   // AC-14
   it("a parser rejection with no stable code still says nothing about the input", () => {
     try {
