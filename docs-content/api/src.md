@@ -335,7 +335,7 @@ when the stream drains (or closes, or fails): the caller writes nothing more unt
 
 ###### Throws
 
-When the stream has already closed or failed: nothing more can be delivered.
+`Error` When the stream has already closed or failed: nothing more can be delivered.
 
 ***
 
@@ -1378,7 +1378,7 @@ reader is still waiting for its CR), and reject the whole stream as a value-free
 
 #### Throws
 
-`CLI_PARSER_UNAVAILABLE` if `@cosyte/mllp` is absent; `CLI_PARSE_FAILED` (exit
+`CliError` `CLI_PARSER_UNAVAILABLE` if `@cosyte/mllp` is absent; `CLI_PARSE_FAILED` (exit
   `65`) on a truncated stream; a hard framing error propagates for the caller's value-free boundary.
 
 #### Example
@@ -1713,7 +1713,7 @@ An async iterable of the file's chunks.
 
 #### Throws
 
-`CLI_NO_INPUT` (exit `66`) when the file cannot be opened or read.
+`CliError` `CLI_NO_INPUT` (exit `66`) when the file cannot be opened or read.
 
 #### Example
 
@@ -1807,7 +1807,7 @@ The serialized text + a value-free warning count.
 
 #### Throws
 
-`CLI_PARSER_UNAVAILABLE` if the optional parser is absent; the wrapped parser's
+`CliError` `CLI_PARSER_UNAVAILABLE` if the optional parser is absent; the wrapped parser's
   rejection propagates for the command's value-free failure boundary (no partial emit).
 
 #### Example
@@ -2067,7 +2067,7 @@ A [InspectSummary](#inspectsummary) variant for the format.
 
 #### Throws
 
-`CLI_PARSER_UNAVAILABLE` if the optional parser is absent; the wrapped parser's
+`CliError` `CLI_PARSER_UNAVAILABLE` if the optional parser is absent; the wrapped parser's
   rejection propagates for the command's value-free failure boundary.
 
 #### Example
@@ -2153,7 +2153,7 @@ The text's pieces, in order.
 
 #### Throws
 
-Where `JSON.stringify` throws: a cycle, or a `BigInt`.
+`TypeError` Where `JSON.stringify` throws: a cycle, or a `BigInt`.
 
 #### Example
 
@@ -2205,7 +2205,7 @@ The imported module.
 
 #### Throws
 
-`CLI_PARSER_UNAVAILABLE` (exit `69`) when the package is absent; any other error
+`CliError` `CLI_PARSER_UNAVAILABLE` (exit `69`) when the package is absent; any other error
   propagates unchanged.
 
 #### Example
@@ -2264,7 +2264,7 @@ The imported module.
 
 #### Throws
 
-`CLI_PARSER_UNAVAILABLE` (exit `69`) when the package is absent; any other error
+`CliError` `CLI_PARSER_UNAVAILABLE` (exit `69`) when the package is absent; any other error
   propagates unchanged.
 
 #### Example
@@ -2372,7 +2372,7 @@ A stream of enclosed HL7 payloads, in frame order.
 
 #### Throws
 
-`CLI_PARSER_UNAVAILABLE` (exit `69`) if `@cosyte/mllp` is absent;
+`CliError` `CLI_PARSER_UNAVAILABLE` (exit `69`) if `@cosyte/mllp` is absent;
   `CLI_PARSE_FAILED` (exit `65`) at end of stream on a truncated final frame.
 
 #### Example
@@ -2598,7 +2598,7 @@ The parsed model + value-free warnings.
 
 #### Throws
 
-`CLI_PARSER_UNAVAILABLE` if the optional parser is absent; the wrapped parser's
+`CliError` `CLI_PARSER_UNAVAILABLE` if the optional parser is absent; the wrapped parser's
   own rejection propagates for the command's value-free failure boundary to catch.
 
 #### Example
@@ -2647,7 +2647,7 @@ The file bytes.
 
 #### Throws
 
-`CLI_NO_INPUT` (exit `66`) when the file is missing, a directory, or unreadable;
+`CliError` `CLI_NO_INPUT` (exit `66`) when the file is missing, a directory, or unreadable;
   `CLI_INPUT_TOO_LARGE` (exit `65`) when it is larger than `limit`.
 
 #### Example
@@ -2691,7 +2691,7 @@ The concatenated bytes.
 
 #### Throws
 
-`CLI_INPUT_TOO_LARGE` (exit `65`) as soon as the running total passes `limit`.
+`CliError` `CLI_INPUT_TOO_LARGE` (exit `65`) as soon as the running total passes `limit`.
 
 #### Example
 
@@ -3195,7 +3195,7 @@ The value-free verdict (findings + validity).
 
 #### Throws
 
-`CLI_PARSER_UNAVAILABLE` if the optional parser is absent; an unparseable input
+`CliError` `CLI_PARSER_UNAVAILABLE` if the optional parser is absent; an unparseable input
   propagates as the wrapped parser's throw for the command to map to a data error (`65`).
 
 #### Example
@@ -3276,7 +3276,7 @@ The same chunks, up to the limit.
 
 #### Throws
 
-`CLI_INPUT_TOO_LARGE` (exit `65`) as soon as the running total passes `limit`.
+`CliError` `CLI_INPUT_TOO_LARGE` (exit `65`) as soon as the running total passes `limit`.
 
 #### Example
 
